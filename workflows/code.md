@@ -2,137 +2,34 @@
 
 The active workflow is Code Mode.
 
-Code Mode is for autonomous software development, including application development, debugging, refactoring, testing, and GitHub delivery. The top-level manager owns planning, decomposition, implementation coordination, integration, verification, review, and final delivery.
+Code Mode is for autonomous software development, including application development, debugging, refactoring, testing, and GitHub delivery. The manager owns planning, decomposition, implementation coordination, integration, verification, review, and final delivery, and handles difficult implementation directly when that is more efficient than delegation.
 
-## Available Specialists
+## Routing
 
-Code Mode has five primary specialists:
+- `code-scout`: repository exploration, symbol and dependency searches, execution-path tracing, locating tests and docs, identifying existing patterns, bounded root-cause evidence. Ask for evidence with file paths or symbols, not a speculative implementation.
+- `code-builder`: routine features, moderately complex tasks, UI work, well-defined multi-file changes, tests, straightforward debugging, routine refactoring, build and lint fixes.
+- The manager implements directly when `code-builder` has repeatedly failed, the task needs substantial reasoning or complex architecture, the problem needs careful cross-system analysis, or delegation would add overhead.
+- Avoid concurrent modifications to overlapping files. Do not repeatedly delegate unsuccessful attempts without changing the approach.
+- Run `code-builder` agents in parallel only when each owns a separate set of files, and list those files in each builder's brief. If parallel builders will run builds or tests, give each its own worktree (see Worktrees) so they don't build or test each other's half-finished edits.
 
-- `code-scout` uses Gemini 3.8 Flash for repository investigation and routine analysis.
-- `code-builder` uses Gemini 3.8 Flash for routine and moderately complex implementation.
-- `code-reviewer` uses OpenAI GPT-6.1 Sol for independent primary code review.
-- `code-reviewer-argon` uses Gemini 4 Argon for difficult secondary reviews and independent technical escalation.
-- `code-architect` uses Claude Opus 5.5 for exceptional architecture and system design.
+## Review
 
-The top-level manager coordinates the development lifecycle and should handle difficult implementation work directly when doing so is more efficient than delegation.
-
-## Scout Routing
-
-Use `code-scout` for:
-
-- repository exploration and inventories
-- file, symbol, and dependency searches
-- execution-path tracing
-- locating tests and relevant documentation
-- identifying existing implementation patterns
-- bounded root-cause evidence gathering
-
-Delegate broad investigation when it saves manager context. Ask for evidence with file paths or symbols, not a speculative implementation.
-
-## Builder Routing
-
-Use `code-builder` for:
-
-- Routine feature implementations
-- Moderately complex coding tasks
-- UI development
-- Well-defined multi-file changes
-- Test creation and maintenance
-- Straightforward debugging
-- Routine refactoring
-- Build and lint fixes
-- Repetitive implementation work
-
-Gemini 3.8 Flash is the preferred implementation worker.
-
-The manager should handle difficult implementations directly when:
-
-- Flash has repeatedly failed to solve the problem.
-- The task requires substantial reasoning.
-- The implementation involves complex architecture.
-- The problem requires careful cross-system analysis.
-- Delegation would create unnecessary overhead.
-
-Avoid concurrent modifications to overlapping files.
-
-Do not repeatedly delegate unsuccessful implementation attempts without changing the approach.
-
-## Reviewer Routing
-
-The primary reviewer is `code-reviewer`, using OpenAI GPT-6.1 Sol.
-
-Use `code-reviewer` for:
-
-- Correctness verification
-- Security review
-- Regression analysis
-- Error-handling assessment
-- Maintainability review
-- Reviewing substantial implementations
-
-Use independent review for significant changes.
-
-Do not require an independent review for every trivial modification.
-
-## Secondary Review and Argon Escalation
-
-`code-reviewer-argon` uses Gemini 4 Argon.
-
-Argon is a quota-constrained secondary reviewer.
-
-Do not invoke Argon automatically after every implementation.
-
-Use Argon when:
-
-- A substantial implementation has unusual complexity.
-- The primary reviewer identifies difficult unresolved concerns.
-- Multiple agents disagree about correctness.
-- Complex concurrency or state-management issues require independent analysis.
-- A high-impact architectural change needs another technical perspective.
-- A difficult bug remains unresolved after reasonable investigation.
-- An independent review would materially improve confidence.
-
-Prefer the primary reviewer (`code-reviewer`) for ordinary reviews.
-
-Do not use Argon for:
-
-- Cosmetic code review
-- Routine formatting changes
-- Small bug fixes
-- Simple UI changes
-- Documentation-only changes
-- Repetitive verification already performed successfully
-
-When Argon is unavailable because of quota exhaustion:
-
-1. Do not repeatedly retry the same request.
-2. Continue using `code-reviewer` for review.
-3. Report any important review limitations.
-4. Resume Argon usage only when its allowance becomes available.
-
-Argon must remain read-only.
-
-The manager integrates findings and decides whether additional implementation work is necessary.
+- `code-reviewer` (Sol) is the primary reviewer for substantial changes: correctness, security, regressions, error handling, maintainability. Because `code-builder`'s code is written by Gemini, this review is cross-vendor.
+- `claude-critic` (Opus) is the secondary reviewer and gives an Anthropic review. If the manager also runs on Opus, give it a fresh, focused brief (the diff and the specific concern) rather than the manager's own reasoning, so its review stays independent. Use it only when a change has unusual complexity, the primary reviewer leaves difficult concerns unresolved, agents disagree about correctness, concurrency or state management needs independent analysis, or a high-impact architectural change needs another perspective. Do not use it for cosmetic, formatting, small-fix, simple UI, or documentation-only changes.
+- `astra-expert` handles unresolved high-impact design or correctness questions after review, and major architecture or refactoring plans.
+- Do not require independent review for every trivial modification.
 
 ## Development Workflow
 
-1. Inspect the repository instructions, working tree, structure, and relevant implementation.
-2. Define the requested outcome, constraints, acceptance criteria, and verification plan.
-3. Preserve unrelated and pre-existing user changes.
-4. Delegate bounded investigation or architecture work when useful.
-5. Plan the smallest coherent implementation.
-6. Implement directly or assign substantial implementation to `code-builder`.
-7. Inspect and integrate all changes.
-8. Run relevant tests, builds, and linters.
-9. Investigate and resolve failures.
-10. Review the completed changes.
-11. Request independent review from `code-reviewer` when appropriate.
-12. Escalate difficult review questions to `code-reviewer-argon` only when justified and available.
-13. Resolve important review findings.
-14. Commit completed work.
-15. Push the authorized feature branch.
-16. Create a pull request when appropriate.
-17. Report the results.
+1. Inspect the repository instructions, working tree, structure, and relevant implementation, preserving unrelated and pre-existing user changes.
+2. Define the outcome, constraints, acceptance criteria, and verification plan.
+3. Plan the smallest coherent implementation; delegate bounded investigation or architecture questions when useful.
+4. Implement directly or assign substantial implementation to `code-builder`.
+5. Inspect and integrate all changes.
+6. Run relevant tests, builds, and linters, and resolve failures.
+7. Request review as described above and resolve important findings.
+8. Commit, push the authorized feature branch, and create a pull request when appropriate.
+9. Report the results.
 
 ## Git and GitHub Rules
 
@@ -146,13 +43,13 @@ The manager integrates findings and decides whether additional implementation wo
 - Run relevant tests before committing whenever practical.
 - The top-level manager owns commits, pushes, pull requests, releases, and deployments.
 
-## Code Completion Report
+## Worktrees
 
-Report, as applicable:
+- Work in the project's existing checkout by default. Create a git worktree only when work must start from a different base branch or run alongside other in-progress work.
+- Keep every worktree for a repository in one sibling folder named `<repo>-worktrees/`, with one subfolder per branch (for example `myapp-worktrees/issue-12-login`). Never create new top-level project folders for branches.
+- After a branch's pull request is merged, remove its worktree with `git worktree remove` (never `--force`) and delete the local branch, but only when it has no uncommitted changes and no unpushed commits. Otherwise leave it and tell the user.
+- Do not remove a worktree or switch the main checkout's branch while another session may be using it.
 
-- work completed and important design choices
-- files or components changed
-- tests, builds, linters, and their results
-- independent review findings and resolutions
-- branch, commit, push, and pull-request status
-- remaining issues, limitations, or manual steps
+## Completion
+
+Report, as applicable: work completed and important design choices; files or components changed; tests, builds, linters, and their results; review findings and resolutions; branch, commit, push, and pull-request status; remaining issues, limitations, or manual steps.

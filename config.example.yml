@@ -5,11 +5,25 @@
 # Configuring modelRoles allows using role aliases with the /workflow command:
 #   /workflow code --model @CODE
 # By default, /workflow <mode> keeps your current manager model unless --model is specified.
+#
+# The author runs Sol as the manager for Normal, Deep and Cyber, and Opus for Code.
+# smol is OMP's role for small background jobs and its built-in agents; Haiku keeps
+# them cheap if one is ever used instead of a named agent.
 modelRoles:
-  default: google-antigravity/gemini-3.8-flash:high
-  DEEP: openai-codex/gpt-6.1-sol:high
-  CYBER: openai-codex/gpt-6.1-sol:high
-  CODE: openai-codex/gpt-6.1-sol:high
+  default: openai-codex/gpt-6.2-sol:medium
+  DEEP: openai-codex/gpt-6.2-sol:high
+  CYBER: openai-codex/gpt-6.2-sol:medium
+  CODE: anthropic/claude-opus-5-5:medium
+  smol: anthropic/claude-haiku-5-5:low
+
+# OMP never signs in to Google. code-scout and code-builder reach Gemini only through
+# the official agy CLI (see bin/agy-run.sh and the README's Antigravity section).
+disabledProviders:
+  - antigravity-cli
+  - google-antigravity
+  - google-gemini-cli
+  - google
+  - google-vertex
 
 cycleOrder:
   - default

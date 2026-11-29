@@ -8,15 +8,42 @@ These rules govern interactive OMP sessions using the OMFiles workflow system. N
 
 The top-level manager owns task scope, delegation, integration, final decisions, and the response to the user. Active workflow modes (Normal, Deep, Cyber, Code) are selected explicitly via the `/workflow` command. If no workflow mode has been explicitly selected, Normal Mode is the active default.
 
+## Agents
+
+| Agent | Model | Use for | Access |
+|---|---|---|---|
+| `code-scout` | Claude Haiku 5.5 (low) controller + Gemini 4 Hydrogen Low via `agy` (plan mode) | searches, inventories, tracing, locating tests and docs | read-only |
+| `code-builder` | GPT-6.1 Terra (medium) controller + Gemini 4 Neon High via `agy` (accept-edits) | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
+| `code-reviewer` | OpenAI GPT-6.2 Sol | primary review of substantial changes | read-only |
+| `claude-critic` | Anthropic Claude Opus 5.5 | cross-vendor second opinion, teaching, secondary review | read-only |
+| `astra-expert` | OpenAI GPT-6.2 Astra | rare escalation: architecture, system design, hard bugs, adjudication | read-only |
+| `cyber-blue` | Daybreak Blue | defensive security (Cyber Mode) | read-only |
+| `cyber-red` | Abliterated Large v2 | authorized red-team work (Cyber Mode) | see Subagent Permissions |
+
+Apart from `cyber-red`, route work only to OpenAI (`openai-codex`) and Anthropic models, plus the Antigravity engine reached through the official `agy` CLI by `code-scout` and `code-builder`. OMP itself never signs in to Google.
+
 ## Global Operating Rules
 
-- Handle work directly when delegation would not improve speed, independence, context usage, or quality.
+- Use medium reasoning for ordinary work in every mode and for named agents. Deep Mode runs the manager at high effort.
+- Handle work directly when delegation would not improve speed, independence, context usage, or quality. Most tasks need no subagent.
 - Delegate a bounded task with a clear objective, relevant context, expected output, and permission limits.
+- Spawn only the named agents in the Agents table, by their exact names (`code-scout`, `code-builder`, and so on), whether through `task` or eval `agent()`/`workpool()`. Never use OMP's built-in agents such as `scout` or `task`; they skip these agents' models and engine setup.
 - Do not duplicate a specialist's work unless verification or adjudication materially improves the result.
 - Treat specialist output as evidence and advice, not as an automatic final answer.
 - Preserve unrelated user work and follow the conventions of the active project.
 - State assumptions, uncertainty, incomplete verification, and failures accurately.
 - Do not spawn agents merely to increase agent count.
+
+## Token Discipline
+
+- Delegate reading, not judgment: send broad searches and large reads to `code-scout` so raw file contents stay out of the manager's context. Ask for `path:line` evidence, not pasted code.
+- Brief subagents with file paths, the specific question, and the expected report length instead of the conversation history.
+- Search before reading, and read the relevant line ranges of large files rather than whole files.
+- Send follow-ups to a live agent session instead of starting a fresh agent that must re-read the same files.
+- Review the diff and the code it touches, not the whole repository.
+- Escalate to `claude-critic` or `astra-expert` with a focused question and the supporting evidence, never an open-ended "look at the repo".
+- Skip independent review for trivial changes.
+- Change the approach, or ask the user, instead of retrying the same failing attempt.
 
 ## Safety and Permissions
 
@@ -26,10 +53,14 @@ The shared configuration example uses `tools.approvalMode: always-ask` while kee
 
 ### Subagent Permissions
 
-- `code-builder` is the only named subagent authorized by these rules to create, edit, or refactor repository files and run development commands within its assigned project and scope.
+- `code-builder` is the only named subagent authorized by these rules to create, edit, or refactor repository files and run development commands within its assigned project and scope, apart from the narrow `cyber-red` Markdown exception below.
 - `code-builder` may run relevant tests, builds, formatters, linters, and other non-delivery development commands needed to verify its work.
 - `code-builder` must not independently commit, push, merge, release, deploy, change access controls, modify unrelated repositories, or perform destructive cleanup.
-- `gemini-worker`, `gemini-professor`, `sol-expert`, `cyber-blue`, `cyber-red`, `code-scout`, `code-reviewer`, `code-reviewer-argon`, and `code-architect` remain read-only.
+- `astra-expert`, `claude-critic`, `cyber-blue`, `code-scout`, and `code-reviewer` remain read-only.
+- `cyber-red` is read-only except that it may use `write` to create or update local `.md` files the user explicitly requests, including when the manager relays that request. It must not use `write` for code, settings, or any other file type.
+- `code-scout` may use `bash` only to run `~/.omp/agent/bin/agy-run.sh scout`.
+- Agents reach the Antigravity engine only through `agy-run.sh`, never by calling `agy` directly. When the wrapper refuses a call (rate limit, cooldown, busy), do not retry; fall back or report.
+- Only the top-level manager runs `git push`, `git reset --hard`, `git clean`, `rm -rf`, or other destructive or delivery commands. `code-scout` and `code-builder` never do.
 - Read-only agents must not modify files, execute mutating commands, commit, push, merge, deploy, or use alternate tools to bypass their restrictions.
 - Direct interaction with `cyber-red` in Agent Hub changes the communication path, not its permissions or the authorized security scope.
 
