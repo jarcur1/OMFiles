@@ -12,8 +12,7 @@ Workflows guide the top-level manager's coordination, reasoning, and delegation 
 | Shared Policies | `rules/omfiles.md` | Static, always-applied multi-agent routing rules and tool/subagent safety policies (`alwaysApply: true`). |
 | Workflows | `workflows/*.md` | Active workflow instructions for `normal`, `deep`, `cyber`, and `code`. |
 | Specialist Agents | `agents/*.md` | Seven specialized agents with dedicated role definitions and restricted toolsets. |
-| Antigravity Wrapper | `bin/agy-run.sh` | Rate-limited wrapper through which `code-scout` and `code-builder` call the official `agy` CLI. |
-| Config Examples | `config.example.yml`, `models.example.yml`, `agy-settings.example.json` | Optional reference templates for manager roles, approvals, custom providers, and the `agy` command allow-list. |
+| Config Examples | `config.example.yml`, `models.example.yml` | Optional reference templates for manager roles, approvals, per-call models, and custom providers. |
 
 ## Installation
 
@@ -96,43 +95,37 @@ The plugin provides seven named specialist agents discovered automatically by OM
 
 | Agent | Default Model Selector | Responsibility |
 | --- | --- | --- |
-| `code-scout` | `anthropic/claude-haiku-5-5` (low), with Gemini 4 Hydrogen Low through `agy` | Repository exploration and execution-path investigation. |
-| `code-builder` | `openai-codex/gpt-6.1-terra` (medium), with Gemini 4 Neon High through `agy` | Routine and moderately complex implementation, tests, build and lint fixes. |
+| `code-scout` | `google/gemini-3.8-flash` (low) | Repository exploration and execution-path investigation. |
+| `code-builder` | `google/gemini-4-hydrogen` (high); `google/gemini-4-neon` for tough tasks | Routine and moderately complex implementation, tests, build and lint fixes. |
 | `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
 | `claude-critic` | `anthropic/claude-opus-5-5` | Cross-vendor second opinion, teaching, and secondary review. |
 | `astra-expert` | `openai-codex/gpt-6.2-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
 | `cyber-blue` | `openai-codex/gpt-daybreak-blue-latest` | Defensive security analysis, threat hunting, and hardening. |
 | `cyber-red` | `abliteration/abliterated-model-large-v2` | Authorized offensive-security and red-team analysis. |
 
-`code-scout` and `code-builder` are controllers: a cheaper OMP model plans the work, hands the heavy lifting to Gemini through the official `agy` CLI, then checks the result itself. See [Antigravity engine](#antigravity-engine-optional) for setup.
+`code-scout` and `code-builder` use the Gemini API, billed to your own API credits. See [Gemini API setup](#gemini-api-setup).
 
 ### Permissions and Safety Boundaries
 
-- **Tool restrictions:** `code-builder` is the only specialist authorized to mutate files or execute development commands. `code-scout` may run only the `agy-run.sh scout` wrapper. `cyber-red` may write only `.md` files the user explicitly asks for. All other specialists (`code-reviewer`, `claude-critic`, `astra-expert`, `cyber-blue`) are strictly read-only.
+- **Tool restrictions:** `code-builder` is the only specialist authorized to mutate files or execute development commands. `cyber-red` may write only `.md` files the user explicitly asks for. All other specialists (`code-scout`, `code-reviewer`, `claude-critic`, `astra-expert`, `cyber-blue`) are strictly read-only.
 - **Destructive commands:** only the top-level manager runs `git push`, `git reset --hard`, `git clean`, `rm -rf` or similar. Specialists never do.
 - **Git delivery:** The top-level manager coordinates commits, pushes, and pull requests subject to explicit user direction. Specialists never independently commit or push.
 - **Cybersecurity authorization:** Cyber workflows cover authorized defensive and red-team exercises. Scope boundaries provided by the user are strictly observed.
 - **Agent Hub:** Press `Alt+A` to inspect running specialist sessions or conduct direct follow-up (such as direct communication with `cyber-red`).
 
-## Antigravity Engine (Optional)
+## Gemini API Setup
 
-`code-scout` and `code-builder` call Google's official Antigravity CLI (`agy`) through `bin/agy-run.sh`. OMP itself never signs in to Google.
+`code-scout` and `code-builder` run on Google's Gemini API through OMP's built-in `google` provider, billed to your own API credits.
 
-> **Account risk:** Google's consumer Antigravity terms and FAQ reportedly treat wrapping `agy` inside third-party coding agents as unsupported, and users have reported suspensions for it. Read Google's current terms before using this engine on a Google AI Pro or Ultra account. Without `agy`, both agents treat the wrapper call as a failed run: `code-scout` continues with its own read-only tools, and `code-builder` makes small changes itself or reports back to the manager.
+> **Use an API key, not a consumer Google login.** Google's consumer Antigravity and Gemini terms reportedly treat driving the `agy` or Gemini CLIs from third-party coding agents as unsupported, and users have reported account suspensions for it. An API key from Google AI Studio is the route Google points third-party agents to. These agents never call `agy`.
 
-To set it up:
+1. In [Google AI Studio](https://aistudio.google.com), create an API key and set up billing (new accounts prepay; the minimum is about $5). Google AI Pro and Ultra plans include monthly API credits through the Google Developer Program. Consider a budget alert in Google Cloud Billing.
+2. Store the key in a `GEMINI_API_KEY` environment variable. Never put it in a config file.
+3. Enable the `google` provider: make sure `google` is not in `disabledProviders` in your `config.yml`. Keep the account-login providers (`antigravity-cli`, `google-antigravity`, `google-gemini-cli`) disabled.
+4. To let the manager run `code-builder` on Neon for tough tasks, add the `NEON` model role and the `task.perCallModel` settings from `config.example.yml`. OMP only allows a per-call model that is both on `task.perCallModelAllow` and named by a model role.
+5. Restart OMP (and any app that launches it) so it sees the new environment variable, then check `/model` for the `google/` models.
 
-1. Install the `agy` CLI and sign in once interactively.
-2. Copy `bin/agy-run.sh` to `~/.omp/agent/bin/agy-run.sh`. The agent definitions call it at that path.
-3. Merge `agy-settings.example.json` into `~/.gemini/antigravity-cli/settings.json`. Its allow-list lets the engine run read-only commands and standard build, lint and test commands (npm, npx, pytest, cargo) without prompts. In headless mode, a command outside this list ends the run with an empty answer. Set `trustedWorkspaces` to the folder that holds your projects.
-
-The wrapper:
-
-- fixes each role's model and mode: `scout` uses Gemini 4 Hydrogen Low in read-only plan mode; `builder` uses Gemini 4 Neon High in accept-edits mode;
-- runs at most 3 engine runs at once, leaves 10 seconds between starts, and allows 60 runs per hour (override with `AGY_MAX_CONCURRENT`, `AGY_MIN_GAP_S` and `AGY_MAX_PER_HOUR`);
-- pauses all runs for 15 minutes after a rate limit that outlasts `agy`'s own retries, and stops all runs if `agy` reports a possible account problem, until you delete the `STOP` file it names;
-- keeps its state in `~/.omp/agy-rate/`, and ends its output with an `agy usage: ...` line of token counts;
-- if the `omp-tokenmunchers` plugin is installed, logs each run's token counts for it.
+The models' approximate prices per million tokens are listed in OMP's `/model` view: Gemini 3.8 Flash is the cheapest, Hydrogen about twice that, and Neon about twice Hydrogen.
 
 ## Optional Configuration and Providers
 
@@ -143,7 +136,8 @@ Installing the plugin does not alter your existing `config.yml` or `models.yml`.
 Demonstrates role aliases and recommended settings:
 - Configuring `modelRoles` (`default`, `DEEP`, `CYBER`, `CODE`) enables role-backed switching such as `/workflow code --model @CODE`.
 - Sets `smol` to Claude Haiku, so OMP's built-in agents and small background jobs stay cheap.
-- Disables OMP's Google providers, since Gemini is reached only through `agy`.
+- Enables the Gemini API (`google` provider) while keeping the account-login Google providers disabled.
+- Adds a `NEON` role and per-call model settings so the manager can run `code-builder` on Neon for tough tasks.
 - Demonstrates safe approval defaults (`tools.approvalMode: always-ask`, `tools.approval.computer: prompt`). Users may explicitly opt into `tools.approvalMode: yolo` for routine operations if desired.
 - Configures agent session idle TTL (`task.agentIdleTtlMs: 1200000`).
 
@@ -228,11 +222,11 @@ To develop or test `omp-omfiles` locally:
 
 ### Current agents and rules (November 2026)
 
-The agents, rules and wrapper are the author's live setup, used daily with OMP `19.2.1` on Windows. For this update:
+The agents and rules are the author's live setup on OMP `19.2.1` on Windows. For this update:
 
 - `node --test`: 25 passing tests; the plugin code is unchanged.
-- `npm pack --dry-run` ships the 20 intended files, including `bin/agy-run.sh` and `agy-settings.example.json`.
-- The wrapper's scout and builder roles, the `cargo` allow-list entries and its usage line were tested against the real `agy` CLI.
+- `npm pack --dry-run` ships the 18 intended files.
+- In a live OMP session, `code-scout` ran on `google/gemini-3.8-flash`, `code-builder` on `google/gemini-4-hydrogen` by default, and `code-builder` on `google/gemini-4-neon` when the manager requested it.
 
 The plugin's install-and-switch checks below were last run on the earlier agent set.
 

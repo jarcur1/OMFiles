@@ -17,8 +17,6 @@
     "agents/code-scout.md",
     "agents/cyber-blue.md",
     "agents/cyber-red.md",
-    "bin/agy-run.sh",
-    "agy-settings.example.json",
     "rules/omfiles.md",
     "workflows/normal.md",
     "workflows/deep.md",

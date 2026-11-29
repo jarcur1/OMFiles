@@ -1,13 +1,10 @@
 # Only explicitly shareable definitions and documentation belong in this repo.
 /*
 !/.gitignore
-!/.gitattributes
 !/README.md
 !/LICENSE
 !/config.example.yml
 !/models.example.yml
-!/agy-settings.example.json
-!/bin/
 !/agents/
 !/package.json
 !/src/
@@ -23,9 +20,6 @@
 !/rules/*.md
 /workflows/*
 !/workflows/*.md
-
-/bin/*
-!/bin/agy-run.sh
 
 /agents/*
 !/agents/*.md

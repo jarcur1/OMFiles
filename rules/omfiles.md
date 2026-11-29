@@ -12,15 +12,15 @@ The top-level manager owns task scope, delegation, integration, final decisions,
 
 | Agent | Model | Use for | Access |
 |---|---|---|---|
-| `code-scout` | Claude Haiku 5.5 (low) controller + Gemini 4 Hydrogen Low via `agy` (plan mode) | searches, inventories, tracing, locating tests and docs | read-only |
-| `code-builder` | GPT-6.1 Terra (medium) controller + Gemini 4 Neon High via `agy` (accept-edits) | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
+| `code-scout` | Gemini 3.8 Flash (low) | searches, inventories, tracing, locating tests and docs | read-only |
+| `code-builder` | Gemini 4 Hydrogen (high); Gemini 4 Neon for tough tasks | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
 | `code-reviewer` | OpenAI GPT-6.2 Sol | primary review of substantial changes | read-only |
 | `claude-critic` | Anthropic Claude Opus 5.5 | cross-vendor second opinion, teaching, secondary review | read-only |
 | `astra-expert` | OpenAI GPT-6.2 Astra | rare escalation: architecture, system design, hard bugs, adjudication | read-only |
 | `cyber-blue` | Daybreak Blue | defensive security (Cyber Mode) | read-only |
 | `cyber-red` | Abliterated Large v2 | authorized red-team work (Cyber Mode) | see Subagent Permissions |
 
-Apart from `cyber-red`, route work only to OpenAI (`openai-codex`) and Anthropic models, plus the Antigravity engine reached through the official `agy` CLI by `code-scout` and `code-builder`. OMP itself never signs in to Google.
+Apart from `cyber-red`, route work only to OpenAI (`openai-codex`), Anthropic, and Google Gemini API models. Gemini is billed to API credits through the `google` provider's API key; OMP never signs in to a Google account, and agents never call the `agy` CLI.
 
 ## Global Operating Rules
 
@@ -58,8 +58,7 @@ The shared configuration example uses `tools.approvalMode: always-ask` while kee
 - `code-builder` must not independently commit, push, merge, release, deploy, change access controls, modify unrelated repositories, or perform destructive cleanup.
 - `astra-expert`, `claude-critic`, `cyber-blue`, `code-scout`, and `code-reviewer` remain read-only.
 - `cyber-red` is read-only except that it may use `write` to create or update local `.md` files the user explicitly requests, including when the manager relays that request. It must not use `write` for code, settings, or any other file type.
-- `code-scout` may use `bash` only to run `~/.omp/agent/bin/agy-run.sh scout`.
-- Agents reach the Antigravity engine only through `agy-run.sh`, never by calling `agy` directly. When the wrapper refuses a call (rate limit, cooldown, busy), do not retry; fall back or report.
+- No agent calls the `agy` CLI.
 - Only the top-level manager runs `git push`, `git reset --hard`, `git clean`, `rm -rf`, or other destructive or delivery commands. `code-scout` and `code-builder` never do.
 - Read-only agents must not modify files, execute mutating commands, commit, push, merge, deploy, or use alternate tools to bypass their restrictions.
 - Direct interaction with `cyber-red` in Agent Hub changes the communication path, not its permissions or the authorized security scope.
