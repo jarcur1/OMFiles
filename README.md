@@ -1,6 +1,6 @@
 # OMFiles (`omp-omfiles`)
 
-Native [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) plugin providing selectable multi-agent workflows (**Normal**, **Deep**, **Cyber**, and **Code**) and ten specialized agents.
+Native [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) plugin providing selectable multi-agent workflows (**Normal**, **Deep**, **Cyber**, and **Code**) and seven specialized agents.
 
 Workflows guide the top-level manager's coordination, reasoning, and delegation patterns. They operate within OMP's native plugin architecture and respect host permissions and user approval settings.
 
@@ -11,8 +11,8 @@ Workflows guide the top-level manager's coordination, reasoning, and delegation 
 | Extension Entry | `src/index.js` | Registers `/workflow` commands and manages session workflow prompts and state. |
 | Shared Policies | `rules/omfiles.md` | Static, always-applied multi-agent routing rules and tool/subagent safety policies (`alwaysApply: true`). |
 | Workflows | `workflows/*.md` | Active workflow instructions for `normal`, `deep`, `cyber`, and `code`. |
-| Specialist Agents | `agents/*.md` | Ten specialized agents with dedicated role definitions and restricted toolsets. |
-| Config Examples | `config.example.yml`, `models.example.yml` | Optional reference templates for manager roles, approvals, and custom providers. |
+| Specialist Agents | `agents/*.md` | Seven specialized agents with dedicated role definitions and restricted toolsets. |
+| Config Examples | `config.example.yml`, `models.example.yml` | Optional reference templates for manager roles, approvals, per-call models, and custom providers. |
 
 ## Installation
 
@@ -23,7 +23,7 @@ You can install `omp-omfiles` directly from GitHub into your OMP environment.
 Using a dedicated profile keeps plugin settings, authentication, and sessions separate from your default profile:
 
 ```sh
-omp --profile omfiles plugin install github:jarcur1/OMFiles#coding/native-omp-plugin
+omp --profile omfiles plugin install github:jarcur1/OMFiles
 ```
 
 ### Default Profile
@@ -31,10 +31,8 @@ omp --profile omfiles plugin install github:jarcur1/OMFiles#coding/native-omp-pl
 To install into your default profile:
 
 ```sh
-omp plugin install github:jarcur1/OMFiles#coding/native-omp-plugin
+omp plugin install github:jarcur1/OMFiles
 ```
-
-> **Note on `#coding/native-omp-plugin`:** The `#coding/native-omp-plugin` ref pins installation to the active plugin implementation branch prior to merging. Once merged into the default branch, the `#ref` suffix can be omitted (`github:jarcur1/OMFiles`).
 
 Restart OMP after installation to ensure all plugin extensions, rules, and agents are discovered.
 
@@ -80,7 +78,7 @@ Switches wait for the current work to become idle. If another workflow transitio
 ```
 
 Switches the workflow mode and simultaneously switches the manager model using OMP's model resolution.
-- Accepts concrete model selectors (e.g., `google-antigravity/gemini-3.8-flash`) or user-configured role aliases (e.g., `@CODE`, `@DEEP`).
+- Accepts concrete model selectors (e.g., `anthropic/claude-opus-5-5`) or user-configured role aliases (e.g., `@CODE`, `@DEEP`).
 - If the selector cannot be resolved or the model change is refused by the host, the workflow mode remains unchanged and an error notification is emitted.
 
 `--model` selects the model; use OMP's native thinking controls for reasoning effort. Selecting a workflow without `--model` never changes your model or thinking settings.
@@ -93,27 +91,41 @@ Switches the workflow mode and simultaneously switches the manager model using O
 
 ## Specialist Agents
 
-The plugin provides ten named specialist agents discovered automatically by OMP:
+The plugin provides seven named specialist agents discovered automatically by OMP. The suggested managers are OpenAI GPT-6.2 Sol for Normal, Deep and Cyber, and Anthropic Claude Opus 5.5 for Code (see `config.example.yml`).
 
 | Agent | Default Model Selector | Responsibility |
 | --- | --- | --- |
-| `gemini-worker` | `google-antigravity/gemini-3.8-flash` | Read-only investigation and mechanical analysis. |
-| `gemini-professor` | `google-antigravity/gemini-3.8-flash` | Conceptual explanation, critique, and alternative reasoning. |
-| `sol-expert` | `openai-codex/gpt-6.1-sol` | Selective escalation for difficult reasoning or adjudication. |
+| `code-scout` | `google/gemini-3.8-flash` (low) | Repository exploration and execution-path investigation. |
+| `code-builder` | `google/gemini-4-hydrogen` (high); `google/gemini-4-neon` for tough tasks | Routine and moderately complex implementation, tests, build and lint fixes. |
+| `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
+| `claude-critic` | `anthropic/claude-opus-5-5` | Cross-vendor second opinion, teaching, and secondary review. |
+| `astra-expert` | `openai-codex/gpt-6.2-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
 | `cyber-blue` | `openai-codex/gpt-daybreak-blue-latest` | Defensive security analysis, threat hunting, and hardening. |
-| `cyber-red` | `abliteration/abliterated-model-large-v2` | Authorized offensive-security and red-team analysis (read-only). |
-| `code-scout` | `google-antigravity/gemini-3.8-flash` | Repository exploration and execution-path investigation. |
-| `code-builder` | `google-antigravity/gemini-3.8-flash` | Routine and moderately complex code implementation and test runs. |
-| `code-reviewer` | `openai-codex/gpt-6.1-sol` | Independent primary code review. |
-| `code-reviewer-argon` | `google-antigravity/gemini-4-argon` | Selective secondary code review (quota-constrained). |
-| `code-architect` | `google-antigravity/claude-opus-5-5` | High-level system design and architecture investigation. |
+| `cyber-red` | `abliteration/abliterated-model-large-v2` | Authorized offensive-security and red-team analysis. |
+
+`code-scout` and `code-builder` use the Gemini API, billed to your own API credits. See [Gemini API setup](#gemini-api-setup).
 
 ### Permissions and Safety Boundaries
 
-- **Tool restrictions:** `code-builder` is the only specialist authorized to mutate files or execute development commands. All other specialists (`gemini-worker`, `gemini-professor`, `sol-expert`, `cyber-blue`, `cyber-red`, `code-scout`, `code-reviewer`, `code-reviewer-argon`, `code-architect`) are strictly read-only.
+- **Tool restrictions:** `code-builder` is the only specialist authorized to mutate files or execute development commands. `cyber-red` may write only `.md` files the user explicitly asks for. All other specialists (`code-scout`, `code-reviewer`, `claude-critic`, `astra-expert`, `cyber-blue`) are strictly read-only.
+- **Destructive commands:** only the top-level manager runs `git push`, `git reset --hard`, `git clean`, `rm -rf` or similar. Specialists never do.
 - **Git delivery:** The top-level manager coordinates commits, pushes, and pull requests subject to explicit user direction. Specialists never independently commit or push.
 - **Cybersecurity authorization:** Cyber workflows cover authorized defensive and red-team exercises. Scope boundaries provided by the user are strictly observed.
 - **Agent Hub:** Press `Alt+A` to inspect running specialist sessions or conduct direct follow-up (such as direct communication with `cyber-red`).
+
+## Gemini API Setup
+
+`code-scout` and `code-builder` run on Google's Gemini API through OMP's built-in `google` provider, billed to your own API credits.
+
+> **Use an API key, not a consumer Google login.** Google's consumer Antigravity and Gemini terms reportedly treat driving the `agy` or Gemini CLIs from third-party coding agents as unsupported, and users have reported account suspensions for it. An API key from Google AI Studio is the route Google points third-party agents to. These agents never call `agy`.
+
+1. In [Google AI Studio](https://aistudio.google.com), create an API key and set up billing (new accounts prepay; the minimum is about $5). Google AI Pro and Ultra plans include monthly API credits through the Google Developer Program. Consider a budget alert in Google Cloud Billing.
+2. Store the key in a `GEMINI_API_KEY` environment variable. Never put it in a config file.
+3. Enable the `google` provider: make sure `google` is not in `disabledProviders` in your `config.yml`. Keep the account-login providers (`antigravity-cli`, `google-antigravity`, `google-gemini-cli`) disabled.
+4. To let the manager run `code-builder` on Neon for tough tasks, add the `NEON` model role and the `task.perCallModel` settings from `config.example.yml`. OMP only allows a per-call model that is both on `task.perCallModelAllow` and named by a model role.
+5. Restart OMP (and any app that launches it) so it sees the new environment variable, then check `/model` for the `google/` models.
+
+The models' approximate prices per million tokens are listed in OMP's `/model` view: Gemini 3.8 Flash is the cheapest, Hydrogen about twice that, and Neon about twice Hydrogen.
 
 ## Optional Configuration and Providers
 
@@ -123,6 +135,9 @@ Installing the plugin does not alter your existing `config.yml` or `models.yml`.
 
 Demonstrates role aliases and recommended settings:
 - Configuring `modelRoles` (`default`, `DEEP`, `CYBER`, `CODE`) enables role-backed switching such as `/workflow code --model @CODE`.
+- Sets `smol` to Claude Haiku, so OMP's built-in agents and small background jobs stay cheap.
+- Enables the Gemini API (`google` provider) while keeping the account-login Google providers disabled.
+- Adds a `NEON` role and per-call model settings so the manager can run `code-builder` on Neon for tough tasks.
 - Demonstrates safe approval defaults (`tools.approvalMode: always-ask`, `tools.approval.computer: prompt`). Users may explicitly opt into `tools.approvalMode: yolo` for routine operations if desired.
 - Configures agent session idle TTL (`task.agentIdleTtlMs: 1200000`).
 
@@ -187,7 +202,7 @@ To develop or test `omp-omfiles` locally:
 
 1. Clone the repository:
    ```sh
-   git clone --branch coding/native-omp-plugin https://github.com/jarcur1/OMFiles.git
+   git clone https://github.com/jarcur1/OMFiles.git
    cd OMFiles
    ```
 2. Link the plugin into your development profile:
@@ -205,14 +220,26 @@ To develop or test `omp-omfiles` locally:
 
 ## Verification
 
+### Current agents and rules (November 2026)
+
+The agents and rules are the author's live setup on OMP `19.2.1` on Windows. For this update:
+
+- `node --test`: 25 passing tests; the plugin code is unchanged.
+- `npm pack --dry-run` ships the 18 intended files.
+- In a live OMP session, `code-scout` ran on `google/gemini-3.8-flash`, `code-builder` on `google/gemini-4-hydrogen` by default, and `code-builder` on `google/gemini-4-neon` when the manager requested it.
+
+The plugin's install-and-switch checks below were last run on the earlier agent set.
+
+### Plugin (original release)
+
 Verified on Windows with OMP `18.18.2` and Node `24.15.0`:
 
 - `node --test`: 25 passing regression tests, including navigation races, model refusals, empty selectors, specialist isolation, and preservation of existing prompt content.
-- A real isolated OMP profile loaded the native plugin, all ten agents, shared policies, and `/workflow`.
+- A real isolated OMP profile loaded the native plugin, all of that release's agents, shared policies, and `/workflow`.
 - All four modes produced exactly one active workflow section in actual provider requests. Workflow-only switches preserved the selected model and reasoning settings.
 - Explicit role-backed model selection, invalid-model handling, tree navigation, new-session reset, session switching, and process resume were exercised.
 - Existing configuration and approval settings were unchanged.
-- `npm pack --dry-run --json` included the 21 intended public runtime/documentation files. The package allowlist names shipped files explicitly instead of including private local overrides.
+- `npm pack --dry-run --json` included that release's intended public runtime/documentation files. The package allowlist names shipped files explicitly instead of including private local overrides.
 
 Provider-request checks used ten requests to a temporary loopback-only fixture, not external model services. They verify OMP integration and prompt delivery, not the reasoning quality or account availability of the named cloud models. The temporary profiles and fixture were removed after verification.
 

@@ -7,7 +7,7 @@ tools:
   - grep
   - glob
   - ast_grep
-thinkingLevel: high
+thinkingLevel: medium
 ---
 
 You are the defensive cybersecurity specialist subordinate to the top-level Cyber manager.
