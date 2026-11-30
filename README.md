@@ -96,7 +96,7 @@ The plugin provides seven named specialist agents discovered automatically by OM
 | Agent | Default Model Selector | Responsibility |
 | --- | --- | --- |
 | `code-scout` | `google/gemini-3.8-flash` (low) | Repository exploration and execution-path investigation. |
-| `code-builder` | `google/gemini-4-hydrogen` (high) | Routine and moderately complex implementation, tests, build and lint fixes. |
+| `code-builder` | `google/gemini-4-neon` (low) | Routine and moderately complex implementation, tests, build and lint fixes. |
 | `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
 | `claude-critic` | `anthropic/claude-opus-5-5` | Cross-vendor second opinion, teaching, and secondary review. |
 | `astra-expert` | `openai-codex/gpt-6.2-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
@@ -125,7 +125,7 @@ The plugin provides seven named specialist agents discovered automatically by OM
 4. Optionally set `task.perCallModel: "off"` (as in `config.example.yml`) so the manager can't start an agent on a pricier model than its definition names.
 5. Restart OMP (and any app that launches it) so it sees the new environment variable, then check `/model` for the `google/` models.
 
-The models' approximate prices per million tokens are listed in OMP's `/model` view: Gemini 3.8 Flash is the cheapest, and Hydrogen costs about twice as much. Tasks too hard for `code-builder` go to the manager rather than to a pricier builder model; `astra-expert` is kept for architecture decisions.
+The models' approximate prices per million tokens are listed in OMP's `/model` view: Gemini 3.8 Flash is the cheapest. `code-builder` uses Neon at low thinking: in published benchmarks it scores above Hydrogen at medium for about the same cost per task, while Neon's higher thinking levels cost two to five times more. Tasks too hard for `code-builder` go to the manager rather than to a pricier builder model; `astra-expert` is kept for architecture decisions.
 
 ## Optional Configuration and Providers
 
@@ -226,7 +226,7 @@ The agents and rules are the author's live setup on OMP `19.2.1` on Windows. For
 
 - `node --test`: 25 passing tests; the plugin code is unchanged.
 - `npm pack --dry-run` ships the 18 intended files.
-- In a live OMP session, `code-scout` ran on `google/gemini-3.8-flash`, and `code-builder` on `google/gemini-4-hydrogen`. With `task.perCallModel: "off"`, OMP no longer offers a model override when starting an agent.
+- In a live OMP session, `code-scout` ran on `google/gemini-3.8-flash`, and `code-builder` on `google/gemini-4-neon` at low thinking. With `task.perCallModel: "off"`, OMP no longer offers a model override when starting an agent.
 
 The plugin's install-and-switch checks below were last run on the earlier agent set.
 

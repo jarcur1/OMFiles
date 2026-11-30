@@ -1,8 +1,8 @@
 ---
 name: code-builder
-description: Primary implementation specialist on Gemini 4 Hydrogen. Implements assigned changes, then verifies the diff and runs the tests itself.
-model: google/gemini-4-hydrogen
-thinkingLevel: high
+description: Primary implementation specialist on Gemini 4 Neon (low thinking). Implements assigned changes, then verifies the diff and runs the tests itself.
+model: google/gemini-4-neon
+thinkingLevel: low
 tools:
   - read
   - grep
