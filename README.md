@@ -135,7 +135,7 @@ Installing the plugin does not alter your existing `config.yml` or `models.yml`.
 
 Demonstrates role aliases and recommended settings:
 - Configuring `modelRoles` (`default`, `DEEP`, `CYBER`, `CODE`) enables role-backed switching such as `/workflow code --model @CODE`.
-- Sets `smol` to Claude Haiku, so OMP's built-in agents and small background jobs stay cheap.
+- Sets `smol` to Gemini 3.8 Flash, so OMP's built-in agents (including its own `scout`) and small background jobs stay cheap and run on the same model as `code-scout`.
 - Enables the Gemini API (`google` provider) while keeping the account-login Google providers disabled.
 - Turns off per-call model overrides, so every agent runs on the model in its own definition.
 - Demonstrates safe approval defaults (`tools.approvalMode: always-ask`, `tools.approval.computer: prompt`). Users may explicitly opt into `tools.approvalMode: yolo` for routine operations if desired.

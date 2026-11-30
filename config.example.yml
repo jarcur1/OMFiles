@@ -7,14 +7,14 @@
 # By default, /workflow <mode> keeps your current manager model unless --model is specified.
 #
 # The author runs Sol as the manager for Normal, Deep and Cyber, and Opus for Code.
-# smol is OMP's role for small background jobs and its built-in agents; Haiku keeps
-# them cheap if one is ever used instead of a named agent.
+# smol is OMP's role for small background jobs and its built-in agents (including its
+# own `scout`); Gemini 3.8 Flash keeps them cheap and matches code-scout.
 modelRoles:
   default: openai-codex/gpt-6.2-sol:medium
   DEEP: openai-codex/gpt-6.2-sol:high
   CYBER: openai-codex/gpt-6.2-sol:medium
   CODE: anthropic/claude-opus-5-5:medium
-  smol: anthropic/claude-haiku-5-5:low
+  smol: google/gemini-3.8-flash:low
 
 # code-scout and code-builder use the Gemini API through the `google` provider and a
 # GEMINI_API_KEY environment variable. The account-login Google providers stay off.
