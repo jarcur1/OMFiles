@@ -9,6 +9,7 @@ Code Mode is for autonomous software development, including application developm
 - `code-scout`: repository exploration, symbol and dependency searches, execution-path tracing, locating tests and docs, identifying existing patterns, bounded root-cause evidence. Ask for evidence with file paths or symbols, not a speculative implementation.
 - `code-builder`: routine features, moderately complex tasks, UI work, well-defined multi-file changes, tests, straightforward debugging, routine refactoring, build and lint fixes.
 - `code-builder` runs on Gemini 4 Hydrogen by default. For a tough implementation task (many interacting files, subtle state or concurrency, a tricky algorithm, or a task Hydrogen already failed once), start it with `model: google/gemini-4-neon`. Neon costs about twice as much, so do not use it for routine work.
+- A `workpool()`'s `model` applies to every item in it. When only some builders need Neon, put them in a separate pool or start them with their own `agent()`/`task` call, and leave the rest on the default model.
 - For the rare extremely complex task, ask `astra-expert` for a plan or diagnosis first, then give `code-builder` a precise brief.
 - The manager implements directly when `code-builder` has repeatedly failed, the task needs substantial reasoning or complex architecture, the problem needs careful cross-system analysis, or delegation would add overhead.
 - Avoid concurrent modifications to overlapping files. Do not repeatedly delegate unsuccessful attempts without changing the approach.
