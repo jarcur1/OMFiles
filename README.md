@@ -96,7 +96,7 @@ The plugin provides seven named specialist agents discovered automatically by OM
 | Agent | Default Model Selector | Responsibility |
 | --- | --- | --- |
 | `code-scout` | `google/gemini-3.8-flash` (low) | Repository exploration and execution-path investigation. |
-| `code-builder` | `google/gemini-4-hydrogen` (high); `google/gemini-4-neon` for tough tasks | Routine and moderately complex implementation, tests, build and lint fixes. |
+| `code-builder` | `google/gemini-4-hydrogen` (high) | Routine and moderately complex implementation, tests, build and lint fixes. |
 | `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
 | `claude-critic` | `anthropic/claude-opus-5-5` | Cross-vendor second opinion, teaching, and secondary review. |
 | `astra-expert` | `openai-codex/gpt-6.2-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
@@ -122,10 +122,10 @@ The plugin provides seven named specialist agents discovered automatically by OM
 1. In [Google AI Studio](https://aistudio.google.com), create an API key and set up billing (new accounts prepay; the minimum is about $5). Google AI Pro and Ultra plans include monthly API credits through the Google Developer Program. Consider a budget alert in Google Cloud Billing.
 2. Store the key in a `GEMINI_API_KEY` environment variable. Never put it in a config file.
 3. Enable the `google` provider: make sure `google` is not in `disabledProviders` in your `config.yml`. Keep the account-login providers (`antigravity-cli`, `google-antigravity`, `google-gemini-cli`) disabled.
-4. To let the manager run `code-builder` on Neon for tough tasks, add the `NEON` model role and the `task.perCallModel` settings from `config.example.yml`. OMP only allows a per-call model that is both on `task.perCallModelAllow` and named by a model role.
+4. Optionally set `task.perCallModel: "off"` (as in `config.example.yml`) so the manager can't start an agent on a pricier model than its definition names.
 5. Restart OMP (and any app that launches it) so it sees the new environment variable, then check `/model` for the `google/` models.
 
-The models' approximate prices per million tokens are listed in OMP's `/model` view: Gemini 3.8 Flash is the cheapest, Hydrogen about twice that, and Neon about twice Hydrogen.
+The models' approximate prices per million tokens are listed in OMP's `/model` view: Gemini 3.8 Flash is the cheapest, and Hydrogen costs about twice as much. Tasks too hard for `code-builder` go to the manager rather than to a pricier builder model; `astra-expert` is kept for architecture decisions.
 
 ## Optional Configuration and Providers
 
@@ -137,7 +137,7 @@ Demonstrates role aliases and recommended settings:
 - Configuring `modelRoles` (`default`, `DEEP`, `CYBER`, `CODE`) enables role-backed switching such as `/workflow code --model @CODE`.
 - Sets `smol` to Claude Haiku, so OMP's built-in agents and small background jobs stay cheap.
 - Enables the Gemini API (`google` provider) while keeping the account-login Google providers disabled.
-- Adds a `NEON` role and per-call model settings so the manager can run `code-builder` on Neon for tough tasks.
+- Turns off per-call model overrides, so every agent runs on the model in its own definition.
 - Demonstrates safe approval defaults (`tools.approvalMode: always-ask`, `tools.approval.computer: prompt`). Users may explicitly opt into `tools.approvalMode: yolo` for routine operations if desired.
 - Configures agent session idle TTL (`task.agentIdleTtlMs: 1200000`).
 
@@ -226,7 +226,7 @@ The agents and rules are the author's live setup on OMP `19.2.1` on Windows. For
 
 - `node --test`: 25 passing tests; the plugin code is unchanged.
 - `npm pack --dry-run` ships the 18 intended files.
-- In a live OMP session, `code-scout` ran on `google/gemini-3.8-flash`, `code-builder` on `google/gemini-4-hydrogen` by default, and `code-builder` on `google/gemini-4-neon` when the manager requested it.
+- In a live OMP session, `code-scout` ran on `google/gemini-3.8-flash`, and `code-builder` on `google/gemini-4-hydrogen`. With `task.perCallModel: "off"`, OMP no longer offers a model override when starting an agent.
 
 The plugin's install-and-switch checks below were last run on the earlier agent set.
 

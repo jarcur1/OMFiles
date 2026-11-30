@@ -8,9 +8,8 @@ Code Mode is for autonomous software development, including application developm
 
 - `code-scout`: repository exploration, symbol and dependency searches, execution-path tracing, locating tests and docs, identifying existing patterns, bounded root-cause evidence. Ask for evidence with file paths or symbols, not a speculative implementation.
 - `code-builder`: routine features, moderately complex tasks, UI work, well-defined multi-file changes, tests, straightforward debugging, routine refactoring, build and lint fixes.
-- `code-builder` runs on Gemini 4 Hydrogen by default. For a tough implementation task (many interacting files, subtle state or concurrency, a tricky algorithm, or a task Hydrogen already failed once), start it with `model: google/gemini-4-neon`. Neon costs about twice as much, so do not use it for routine work.
-- A `workpool()`'s `model` applies to every item in it. When only some builders need Neon, put them in a separate pool or start them with their own `agent()`/`task` call, and leave the rest on the default model.
-- For the rare extremely complex task, ask `astra-expert` for a plan or diagnosis first, then give `code-builder` a precise brief.
+- `code-builder` always runs on Gemini 4 Hydrogen. Never pass a `model` when starting an agent, whether through `task` or eval `agent()`/`workpool()`.
+- Use `astra-expert` only for architecture decisions (system design, module boundaries, data contracts, major refactoring plans), before building. Do not use it to escalate coding problems.
 - The manager implements directly when `code-builder` has repeatedly failed, the task needs substantial reasoning or complex architecture, the problem needs careful cross-system analysis, or delegation would add overhead.
 - Avoid concurrent modifications to overlapping files. Do not repeatedly delegate unsuccessful attempts without changing the approach.
 - Run `code-builder` agents in parallel only when each owns a separate set of files, and list those files in each builder's brief. If parallel builders will run builds or tests, give each its own worktree (see Worktrees) so they don't build or test each other's half-finished edits.
@@ -19,7 +18,7 @@ Code Mode is for autonomous software development, including application developm
 
 - `code-reviewer` (Sol) is the primary reviewer for substantial changes: correctness, security, regressions, error handling, maintainability. Because `code-builder`'s code is written by Gemini, this review is cross-vendor.
 - `claude-critic` (Opus) is the secondary reviewer and gives an Anthropic review. If the manager also runs on Opus, give it a fresh, focused brief (the diff and the specific concern) rather than the manager's own reasoning, so its review stays independent. Use it only when a change has unusual complexity, the primary reviewer leaves difficult concerns unresolved, agents disagree about correctness, concurrency or state management needs independent analysis, or a high-impact architectural change needs another perspective. Do not use it for cosmetic, formatting, small-fix, simple UI, or documentation-only changes.
-- `astra-expert` handles unresolved high-impact design or correctness questions after review, and major architecture or refactoring plans.
+- `astra-expert` handles major architecture or refactoring plans and high-impact design questions, not code-level correctness.
 - Do not require independent review for every trivial modification.
 
 ## Development Workflow

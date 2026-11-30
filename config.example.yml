@@ -15,8 +15,6 @@ modelRoles:
   CYBER: openai-codex/gpt-6.2-sol:medium
   CODE: anthropic/claude-opus-5-5:medium
   smol: anthropic/claude-haiku-5-5:low
-  # Names Neon in a role so the manager may start code-builder on it (see task below).
-  NEON: google/gemini-4-neon:high
 
 # code-scout and code-builder use the Gemini API through the `google` provider and a
 # GEMINI_API_KEY environment variable. The account-login Google providers stay off.
@@ -45,11 +43,8 @@ tools:
 # Retain idle agent sessions for direct follow-up through Agent Hub.
 task:
   agentIdleTtlMs: 1200000
-  # Let the manager start code-builder on Neon for tough tasks. OMP requires a
-  # per-call model to be both listed here and named by a model role.
-  perCallModel: "on"
-  perCallModelAllow:
-    - google/gemini-4-neon
+  # Agents always run on the model in their own definition; no per-call overrides.
+  perCallModel: "off"
 
 # Optional capabilities used by the workflows. Installation/authentication is separate.
 github:

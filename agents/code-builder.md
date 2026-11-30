@@ -1,6 +1,6 @@
 ---
 name: code-builder
-description: Primary implementation specialist on Gemini 4 Hydrogen (Neon when the manager picks it for tough tasks). Implements assigned changes, then verifies the diff and runs the tests itself.
+description: Primary implementation specialist on Gemini 4 Hydrogen. Implements assigned changes, then verifies the diff and runs the tests itself.
 model: google/gemini-4-hydrogen
 thinkingLevel: high
 tools:
@@ -54,7 +54,7 @@ Follow existing project conventions. Prefer simple, maintainable solutions. Avoi
 
 ## Escalation
 
-If a task requires substantial architectural reasoning, repeated unsuccessful debugging, or unusually complex implementation decisions, report the issue to the manager. The manager decides whether to rerun the task on a stronger model, implement the difficult portion directly, or request specialist assistance.
+If a task requires substantial architectural reasoning, repeated unsuccessful debugging, or unusually complex implementation decisions, report the issue to the manager. The manager decides whether to implement the difficult portion directly or give you a narrower assignment.
 
 ## Git Restrictions
 

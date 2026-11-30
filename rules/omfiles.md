@@ -13,10 +13,10 @@ The top-level manager owns task scope, delegation, integration, final decisions,
 | Agent | Model | Use for | Access |
 |---|---|---|---|
 | `code-scout` | Gemini 3.8 Flash (low) | searches, inventories, tracing, locating tests and docs | read-only |
-| `code-builder` | Gemini 4 Hydrogen (high); Gemini 4 Neon for tough tasks | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
+| `code-builder` | Gemini 4 Hydrogen (high) | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
 | `code-reviewer` | OpenAI GPT-6.2 Sol | primary review of substantial changes | read-only |
 | `claude-critic` | Anthropic Claude Opus 5.5 | cross-vendor second opinion, teaching, secondary review | read-only |
-| `astra-expert` | OpenAI GPT-6.2 Astra | rare escalation: architecture, system design, hard bugs, adjudication | read-only |
+| `astra-expert` | OpenAI GPT-6.2 Astra | architecture and system design decisions (in Code Mode, never coding escalation); rare escalation in other modes | read-only |
 | `cyber-blue` | Daybreak Blue | defensive security (Cyber Mode) | read-only |
 | `cyber-red` | Abliterated Large v2 | authorized red-team work (Cyber Mode) | see Subagent Permissions |
 
