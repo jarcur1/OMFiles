@@ -1,6 +1,7 @@
 # Only explicitly shareable definitions and documentation belong in this repo.
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/LICENSE
 !/config.example.yml
