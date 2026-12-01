@@ -95,15 +95,15 @@ The plugin provides seven named specialist agents discovered automatically by OM
 
 | Agent | Default Model Selector | Responsibility |
 | --- | --- | --- |
-| `code-scout` | `google/gemini-3.8-flash` (low) | Repository exploration and execution-path investigation. |
-| `code-builder` | `google/gemini-4-neon` (low) | Routine and moderately complex implementation, tests, build and lint fixes. |
+| `code-scout` | `deeprelay/deeprelay/deepseek-v4.1-flash` (low) controller + Gemini 4 Hydrogen engine via `agy` | Repository exploration and execution-path investigation. |
+| `code-builder` | `deeprelay/deeprelay/deepseek-v4.1-flash` (low) | Routine and moderately complex implementation, tests, build and lint fixes. |
 | `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
 | `claude-critic` | `anthropic/claude-opus-5-5` | Cross-vendor second opinion, teaching, and secondary review. |
 | `astra-expert` | `openai-codex/gpt-6.2-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
 | `cyber-blue` | `openai-codex/gpt-daybreak-blue-latest` | Defensive security analysis, threat hunting, and hardening. |
 | `cyber-red` | `abliteration/abliterated-model-large-v2` | Authorized offensive-security and red-team analysis. |
 
-`code-scout` and `code-builder` use the Gemini API, billed to your own API credits. See [Gemini API setup](#gemini-api-setup).
+`code-builder` and `code-scout`'s controller run on DeepSeek V4.1 Flash through a Deeprelay plan. `code-scout` sends explorations larger than 3 files or one package to Gemini 4 Hydrogen through the Antigravity CLI (`agy`), on your Google subscription. See [Deeprelay and Antigravity setup](#deeprelay-and-antigravity-setup).
 
 ### Permissions and Safety Boundaries
 
@@ -113,19 +113,27 @@ The plugin provides seven named specialist agents discovered automatically by OM
 - **Cybersecurity authorization:** Cyber workflows cover authorized defensive and red-team exercises. Scope boundaries provided by the user are strictly observed.
 - **Agent Hub:** Press `Alt+A` to inspect running specialist sessions or conduct direct follow-up (such as direct communication with `cyber-red`).
 
-## Gemini API Setup
+## Deeprelay and Antigravity Setup
 
-`code-scout` and `code-builder` run on Google's Gemini API through OMP's built-in `google` provider, billed to your own API credits.
+### Deeprelay (`code-builder`, `code-scout`'s controller, `smol`)
 
-> **Use an API key, not a consumer Google login.** Google's consumer Antigravity and Gemini terms reportedly treat driving the `agy` or Gemini CLIs from third-party coding agents as unsupported, and users have reported account suspensions for it. An API key from Google AI Studio is the route Google points third-party agents to. These agents never call `agy`.
+1. Subscribe to a [Deeprelay](https://deeprelay.ai) plan. DeepSeek V4.1 Flash is covered by the Base and Plus plans at 1× allowance.
+2. Create an API key and store it in a `DEEPRELAY_API_KEY` user environment variable. Never put it in a config file.
+3. Merge the `deeprelay` provider from `models.example.yml` into your `models.yml`, and `smol` from `config.example.yml` into your `config.yml`.
+4. Restart OMP, and any app that launches it, from a fresh shell or the Start menu so it sees the new variable. Check with `omp models deeprelay`.
 
-1. In [Google AI Studio](https://aistudio.google.com), create an API key and set up billing (new accounts prepay; the minimum is about $5). Google AI Pro and Ultra plans include monthly API credits through the Google Developer Program. Consider a budget alert in Google Cloud Billing.
-2. Store the key in a `GEMINI_API_KEY` environment variable. Never put it in a config file.
-3. Enable the `google` provider: make sure `google` is not in `disabledProviders` in your `config.yml`. Keep the account-login providers (`antigravity-cli`, `google-antigravity`, `google-gemini-cli`) disabled.
-4. Optionally set `task.perCallModel: "off"` (as in `config.example.yml`) so the manager can't start an agent on a pricier model than its definition names.
-5. Restart OMP (and any app that launches it) so it sees the new environment variable, then check `/model` for the `google/` models.
+> Some Deeprelay models run on partner hardware outside the US, and Deeprelay does not say which. Read its data policy before sending private code.
 
-The models' approximate prices per million tokens are listed in OMP's `/model` view: Gemini 3.8 Flash is the cheapest. `code-builder` uses Neon at low thinking: in published benchmarks it scores above Hydrogen at medium for about the same cost per task, while Neon's higher thinking levels cost two to five times more. Tasks too hard for `code-builder` go to the manager rather than to a pricier builder model; `astra-expert` is kept for architecture decisions.
+### Antigravity CLI (`code-scout`'s engine)
+
+Google's Antigravity Additional Terms (paragraph 6) allow running the unmodified Antigravity harness through its supported interfaces, including headless mode and calling it as a tool or subagent from another harness. They forbid reusing its credentials outside the CLI, modifying it, using it as a raw model proxy for another agent loop, and pooling one person's plan across users. `code-scout` stays inside those limits: it runs the official `agy` binary in read-only plan mode through a rate-limited wrapper.
+
+1. Install the Antigravity CLI and sign in once with an interactive `agy` session.
+2. Copy `bin/agy-run.sh` from this package to `~/.omp/agent/bin/agy-run.sh`. It allows 3 runs at once and 60 per hour, fixes the model and plan mode, and stops all runs if `agy` reports an account problem.
+3. Merge the `permissions` block from `agy-settings.example.json` into `~/.gemini/antigravity-cli/settings.json`. Headless `agy` cannot ask for approval, so it refuses any command that isn't on this list.
+4. To stay within your subscription, set Antigravity's **AI Credit Overages** to **Never**. Scouting shares your Antigravity quota with your own `agy` use.
+
+`code-scout` works without `agy` too: when the engine is unavailable or refuses a run, it continues with its own read-only tools on Deeprelay.
 
 ## Optional Configuration and Providers
 
@@ -135,8 +143,8 @@ Installing the plugin does not alter your existing `config.yml` or `models.yml`.
 
 Demonstrates role aliases and recommended settings:
 - Configuring `modelRoles` (`default`, `DEEP`, `CYBER`, `CODE`) enables role-backed switching such as `/workflow code --model @CODE`.
-- Sets `smol` to Gemini 3.8 Flash, so OMP's built-in agents (including its own `scout`) and small background jobs stay cheap and run on the same model as `code-scout`.
-- Enables the Gemini API (`google` provider) while keeping the account-login Google providers disabled.
+- Sets `smol` to DeepSeek V4.1 Flash on Deeprelay, so OMP's built-in agents (including its own `scout`) and small background jobs stay cheap and run on the same model as `code-builder`.
+- Keeps the account-login Google providers disabled; `code-scout` reaches Gemini through the `agy` CLI instead.
 - Turns off per-call model overrides, so every agent runs on the model in its own definition.
 - Demonstrates safe approval defaults (`tools.approvalMode: always-ask`, `tools.approval.computer: prompt`). Users may explicitly opt into `tools.approvalMode: yolo` for routine operations if desired.
 - Configures agent session idle TTL (`task.agentIdleTtlMs: 1200000`).
@@ -145,8 +153,10 @@ To use these settings, merge the desired keys into your profile's `config.yml`.
 
 ### `models.example.yml`
 
-Provides an optional custom OpenAI-compatible provider definition for `cyber-red` (Abliteration):
-- Expects the API key in the `ABLITERATION_API_KEY` environment variable. Never commit secret credentials.
+Provides optional custom OpenAI-compatible provider definitions:
+- `deeprelay` for `code-builder`, `code-scout`'s controller and `smol`, with the key in `DEEPRELAY_API_KEY`.
+- `abliteration` for `cyber-red`, with the key in `ABLITERATION_API_KEY`.
+- Never commit secret credentials.
 - Merge into your profile's `models.yml` if you have access to this endpoint, or override the specialist's model in your own configuration instead of editing the installed package.
 
 Specialist defaults are independent of the manager model. To substitute models persistently, use OMP's `task.agentModelOverrides` in your own `config.yml`, with concrete selectors or roles you configured. For example, to route `cyber-red` through your `CYBER` role:
@@ -220,13 +230,13 @@ To develop or test `omp-omfiles` locally:
 
 ## Verification
 
-### Current agents and rules (November 2026)
+### Current agents and rules (December 2026)
 
-The agents and rules are the author's live setup on OMP `19.2.1` on Windows. For this update:
+The agents and rules are the author's live setup on OMP `19.3.0` on Windows. For this update:
 
 - `node --test`: 25 passing tests; the plugin code is unchanged.
-- `npm pack --dry-run` ships the 18 intended files.
-- In a live OMP session, `code-scout` ran on `google/gemini-3.8-flash`, and `code-builder` on `google/gemini-4-neon` at low thinking. With `task.perCallModel: "off"`, OMP no longer offers a model override when starting an agent.
+- `npm pack --dry-run` ships the 20 intended files, now including `bin/agy-run.sh` and `agy-settings.example.json`.
+- In a live OMP session, `code-builder` ran on `deeprelay/deepseek-v4.1-flash` and fixed and tested a change. `code-scout`'s controller ran on Deeprelay and its `agy` engine answered a cross-crate question on `gemini-4-hydrogen-low` with `status: SUCCESS`. With `task.perCallModel: "off"`, OMP no longer offers a model override when starting an agent.
 
 The plugin's install-and-switch checks below were last run on the earlier agent set.
 

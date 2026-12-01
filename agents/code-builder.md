@@ -1,7 +1,7 @@
 ---
 name: code-builder
-description: Primary implementation specialist on Gemini 4 Neon (low thinking). Implements assigned changes, then verifies the diff and runs the tests itself.
-model: google/gemini-4-neon
+description: Primary implementation specialist on DeepSeek V4.1 Flash via Deeprelay (low thinking). Implements assigned changes, then verifies the diff and runs the tests itself.
+model: deeprelay/deeprelay/deepseek-v4.1-flash
 thinkingLevel: low
 tools:
   - read

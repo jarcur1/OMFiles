@@ -5,6 +5,10 @@
 !/LICENSE
 !/config.example.yml
 !/models.example.yml
+!/agy-settings.example.json
+!/bin/
+/bin/*
+!/bin/agy-run.sh
 !/agents/
 !/package.json
 !/src/

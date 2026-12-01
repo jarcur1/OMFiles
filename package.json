@@ -24,6 +24,8 @@
     "workflows/code.md",
     "config.example.yml",
     "models.example.yml",
+    "agy-settings.example.json",
+    "bin/agy-run.sh",
     "README.md",
     "LICENSE"
   ],

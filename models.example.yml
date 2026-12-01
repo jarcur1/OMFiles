@@ -1,4 +1,5 @@
-# Optional: merge into the active profile's models.yml for cyber-red.
+# Optional: merge into the active profile's models.yml: deeprelay for code-builder,
+# code-scout's controller and smol; abliteration for cyber-red.
 # Installing or importing omp-omfiles never applies this configuration automatically.
 # apiKey names an environment variable. Never replace it with a committed secret.
 # Provider endpoint, model ID, and advertised limits must match your own access.
@@ -13,3 +14,15 @@ providers:
       - id: abliterated-model-large-v2
         name: Abliterated Large v2
         contextWindow: 1000000
+  deeprelay:
+    baseUrl: https://api.deeprelay.ai/v1
+    api: openai-completions
+    apiKey: DEEPRELAY_API_KEY
+    authHeader: true
+    models:
+      - id: deeprelay/deepseek-v4.1-flash
+        name: DeepSeek V4.1 Flash (Deeprelay)
+        input: [text]
+        contextWindow: 1048576
+        maxTokens: 32768
+        reasoning: true
