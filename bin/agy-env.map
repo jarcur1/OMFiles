@@ -1,0 +1,7 @@
+# Workspaces whose toolchain is not on the default PATH for Antigravity runs.
+# One entry per line: "<absolute directory prefix><TAB><absolute script>".
+# The longest matching prefix wins; the script is sourced before agy starts.
+# Paths may be written the way bash prints them (C:/..., C:\... or /c/...).
+#
+# Example (replace with your own absolute paths):
+# /home/you/projects/my-rust-repo	/home/you/.omp/agent/bin/cargo-env.sh

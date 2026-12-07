@@ -1,6 +1,6 @@
 # OMFiles (`omp-omfiles`)
 
-Native [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) plugin providing selectable multi-agent workflows (**Normal**, **Deep**, **Cyber**, and **Code**) and seven specialized agents.
+Native [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) plugin providing selectable multi-agent workflows (**Normal**, **Deep**, **Cyber**, and **Code**) and eight specialized agents.
 
 Workflows guide the top-level manager's coordination, reasoning, and delegation patterns. They operate within OMP's native plugin architecture and respect host permissions and user approval settings.
 
@@ -11,7 +11,7 @@ Workflows guide the top-level manager's coordination, reasoning, and delegation 
 | Extension Entry | `src/index.js` | Registers `/workflow` commands and manages session workflow prompts and state. |
 | Shared Policies | `rules/omfiles.md` | Static, always-applied multi-agent routing rules and tool/subagent safety policies (`alwaysApply: true`). |
 | Workflows | `workflows/*.md` | Active workflow instructions for `normal`, `deep`, `cyber`, and `code`. |
-| Specialist Agents | `agents/*.md` | Seven specialized agents with dedicated role definitions and restricted toolsets. |
+| Specialist Agents | `agents/*.md` | Eight specialized agents with dedicated role definitions and restricted toolsets. |
 | Config Examples | `config.example.yml`, `models.example.yml` | Optional reference templates for manager roles, approvals, per-call models, and custom providers. |
 
 ## Installation
@@ -91,23 +91,24 @@ Switches the workflow mode and simultaneously switches the manager model using O
 
 ## Specialist Agents
 
-The plugin provides seven named specialist agents discovered automatically by OMP. The suggested managers are OpenAI GPT-6.2 Sol for Normal, Deep and Cyber, and Anthropic Claude Opus 5.5 for Code (see `config.example.yml`).
+The plugin provides eight named specialist agents discovered automatically by OMP. The suggested managers are OpenAI GPT-6.2 Sol for Normal, Deep and Cyber, and Anthropic Claude Opus 5.5 for Code (see `config.example.yml`).
 
 | Agent | Default Model Selector | Responsibility |
 | --- | --- | --- |
 | `code-scout` | `deeprelay/deeprelay/deepseek-v4.1-flash` (low) controller + Gemini 4 Hydrogen engine via `agy` | Repository exploration and execution-path investigation. |
 | `code-builder` | `deeprelay/deeprelay/deepseek-v4.1-flash` (low) | Routine and moderately complex implementation, tests, build and lint fixes. |
+| `agy-builder` | `deeprelay/deeprelay/deepseek-v4.1-flash` (low) controller + Antigravity engine (Gemini 4 Neon) via OMGUI delegate or `agy-run.sh builder` | Implementation by default, through the Antigravity engine; verifies the diff and runs the tests itself. |
 | `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
 | `claude-critic` | `anthropic/claude-opus-5-5` | Cross-vendor second opinion, teaching, and secondary review. |
 | `astra-expert` | `openai-codex/gpt-6.2-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
 | `cyber-blue` | `openai-codex/gpt-daybreak-blue-latest` | Defensive security analysis, threat hunting, and hardening. |
 | `cyber-red` | `abliteration/abliterated-model-large-v2` | Authorized offensive-security and red-team analysis. |
 
-`code-builder` and `code-scout`'s controller run on DeepSeek V4.1 Flash through a Deeprelay plan. `code-scout` sends explorations larger than 3 files or one package to Gemini 4 Hydrogen through the Antigravity CLI (`agy`), on your Google subscription. See [Deeprelay and Antigravity setup](#deeprelay-and-antigravity-setup).
+`code-builder`, `agy-builder` and `code-scout`'s controller run on DeepSeek V4.1 Flash through a Deeprelay plan. `code-scout` sends explorations larger than 3 files or one package to Gemini 4 Hydrogen through the Antigravity CLI (`agy`) in read-only plan mode, on your Google subscription. `agy-builder` hands implementation to the same CLI (Gemini 4 Neon, accept-edits) or to OMGUI's delegate tool, then verifies the result. See [Deeprelay and Antigravity setup](#deeprelay-and-antigravity-setup).
 
 ### Permissions and Safety Boundaries
 
-- **Tool restrictions:** `code-builder` is the only specialist authorized to mutate files or execute development commands. `cyber-red` may write only `.md` files the user explicitly asks for. All other specialists (`code-scout`, `code-reviewer`, `claude-critic`, `astra-expert`, `cyber-blue`) are strictly read-only.
+- **Tool restrictions:** `code-builder` and `agy-builder` are the only specialists authorized to mutate files or execute development commands; `agy-builder` does so through the Antigravity engine and answers for the result like `code-builder`. `cyber-red` may write only `.md` files the user explicitly asks for. All other specialists (`code-scout`, `code-reviewer`, `claude-critic`, `astra-expert`, `cyber-blue`) are strictly read-only.
 - **Destructive commands:** only the top-level manager runs `git push`, `git reset --hard`, `git clean`, `rm -rf` or similar. Specialists never do.
 - **Git delivery:** The top-level manager coordinates commits, pushes, and pull requests subject to explicit user direction. Specialists never independently commit or push.
 - **Cybersecurity authorization:** Cyber workflows cover authorized defensive and red-team exercises. Scope boundaries provided by the user are strictly observed.
@@ -115,7 +116,7 @@ The plugin provides seven named specialist agents discovered automatically by OM
 
 ## Deeprelay and Antigravity Setup
 
-### Deeprelay (`code-builder`, `code-scout`'s controller, `smol`)
+### Deeprelay (`code-builder`, `agy-builder`, `code-scout`'s controller, `smol`)
 
 1. Subscribe to a [Deeprelay](https://deeprelay.ai) plan. DeepSeek V4.1 Flash is covered by the Base and Plus plans at 1× allowance.
 2. Create an API key and store it in a `DEEPRELAY_API_KEY` user environment variable. Never put it in a config file.
@@ -124,16 +125,17 @@ The plugin provides seven named specialist agents discovered automatically by OM
 
 > Some Deeprelay models run on partner hardware outside the US, and Deeprelay does not say which. Read its data policy before sending private code.
 
-### Antigravity CLI (`code-scout`'s engine)
+### Antigravity CLI (`code-scout`'s and `agy-builder`'s engine)
 
-Google's Antigravity Additional Terms (paragraph 6) allow running the unmodified Antigravity harness through its supported interfaces, including headless mode and calling it as a tool or subagent from another harness. They forbid reusing its credentials outside the CLI, modifying it, using it as a raw model proxy for another agent loop, and pooling one person's plan across users. `code-scout` stays inside those limits: it runs the official `agy` binary in read-only plan mode through a rate-limited wrapper.
+Google's Antigravity Additional Terms (paragraph 6) allow running the unmodified Antigravity harness through its supported interfaces, including headless mode and calling it as a tool or subagent from another harness. They forbid reusing its credentials outside the CLI, modifying it, using it as a raw model proxy for another agent loop, and pooling one person's plan across users. `code-scout` and `agy-builder` stay inside those limits: they run the official `agy` binary through a rate-limited wrapper, in read-only plan mode for research and accept-edits mode for implementation.
 
 1. Install the Antigravity CLI and sign in once with an interactive `agy` session.
-2. Copy `bin/agy-run.sh` from this package to `~/.omp/agent/bin/agy-run.sh`. It allows 3 runs at once and 60 per hour, fixes the model and plan mode, and stops all runs if `agy` reports an account problem.
-3. Merge the `permissions` block from `agy-settings.example.json` into `~/.gemini/antigravity-cli/settings.json`. Headless `agy` cannot ask for approval, so it refuses any command that isn't on this list.
-4. To stay within your subscription, set Antigravity's **AI Credit Overages** to **Never**. Scouting shares your Antigravity quota with your own `agy` use.
+2. Copy `bin/agy-run.sh` from this package to `~/.omp/agent/bin/agy-run.sh`. It fixes the model and mode per role (`scout` is read-only plan mode, `builder` is accept-edits), spaces out run starts, backs off after rate limiting, and stops all runs if `agy` reports an account problem.
+3. If a workspace's toolchain is not on the default `PATH`, copy `bin/agy-env.map` to `~/.omp/agent/bin/agy-env.map` and list that workspace's directory prefix with the script that exports its environment, one tab-separated pair per line. The wrapper sources the longest matching script before a run, so `agy`'s own shells find `cargo`, `npm` or the project toolchain. A mapping for the author's Rust worktrees ships as an example.
+4. Merge the `permissions` block from `agy-settings.example.json` into `~/.gemini/antigravity-cli/settings.json`. Headless `agy` cannot ask for approval, so it refuses any command that isn't on this list.
+5. To stay within your subscription, set Antigravity's **AI Credit Overages** to **Never**. Scouting and building share your Antigravity quota with your own `agy` use.
 
-`code-scout` works without `agy` too: when the engine is unavailable or refuses a run, it continues with its own read-only tools on Deeprelay.
+`code-scout` works without `agy` too: when the engine is unavailable or refuses a run, it continues with its own read-only tools on Deeprelay. `agy-builder` never edits files as a fallback; it reports the refusal, and the manager can switch the task to `code-builder`.
 
 ## Optional Configuration and Providers
 
@@ -154,7 +156,7 @@ To use these settings, merge the desired keys into your profile's `config.yml`.
 ### `models.example.yml`
 
 Provides optional custom OpenAI-compatible provider definitions:
-- `deeprelay` for `code-builder`, `code-scout`'s controller and `smol`, with the key in `DEEPRELAY_API_KEY`.
+- `deeprelay` for `code-builder`, `agy-builder` and `code-scout`'s controller, and `smol`, with the key in `DEEPRELAY_API_KEY`.
 - `abliteration` for `cyber-red`, with the key in `ABLITERATION_API_KEY`.
 - Never commit secret credentials.
 - Merge into your profile's `models.yml` if you have access to this endpoint, or override the specialist's model in your own configuration instead of editing the installed package.
@@ -234,8 +236,8 @@ To develop or test `omp-omfiles` locally:
 
 The agents and rules are the author's live setup on OMP `19.3.0` on Windows. For this update:
 
-- `node --test`: 25 passing tests; the plugin code is unchanged.
-- `npm pack --dry-run` ships the 20 intended files, now including `bin/agy-run.sh` and `agy-settings.example.json`.
+- `node --test`: 26 passing tests, including a manifest check that every shipped agent and wrapper file is listed and present; the plugin code is unchanged.
+- `npm pack --dry-run` ships the 22 intended files, now including `agents/agy-builder.md`, `bin/agy-run.sh`, `bin/agy-env.map` and `agy-settings.example.json`.
 - In a live OMP session, `code-builder` ran on `deeprelay/deepseek-v4.1-flash` and fixed and tested a change. `code-scout`'s controller ran on Deeprelay and its `agy` engine answered a cross-crate question on `gemini-4-hydrogen-low` with `status: SUCCESS`. With `task.perCallModel: "off"`, OMP no longer offers a model override when starting an agent.
 
 The plugin's install-and-switch checks below were last run on the earlier agent set.
