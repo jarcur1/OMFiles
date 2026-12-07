@@ -38,16 +38,44 @@ COOLDOWN_S=${AGY_COOLDOWN_S:-900}
 
 # OMP's built-in shell may run this without HOME set, so locate the state
 # folder from this script's own path (~/.omp/agent/bin -> ~/.omp/agy-rate).
+# AGY_RATE_DIR must be absolute (/..., C:/..., C:\..., //server/...) and
+# overrides the folder for this wrapper and OMGUI alike; anything else warns
+# and falls back to the default.
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)
 if [ -n "$script_dir" ] && [ -d "$script_dir/../.." ]; then
-  state="$script_dir/../../agy-rate"
+  default_state="$script_dir/../../agy-rate"
 else
-  state="${HOME:-${USERPROFILE:-.}}/.omp/agy-rate"
+  default_state="${HOME:-${USERPROFILE:-.}}/.omp/agy-rate"
+fi
+is_absolute_dir() {
+  case "$1" in
+    /*|[A-Za-z]:[/\\]*|\\\\*) return 0 ;;
+  esac
+  return 1
+}
+if [ -n "${AGY_RATE_DIR:-}" ] && is_absolute_dir "$AGY_RATE_DIR"; then
+  state="$AGY_RATE_DIR"
+else
+  if [ -n "${AGY_RATE_DIR:-}" ]; then
+    printf 'agy-run: AGY_RATE_DIR must be an absolute path (/..., C:/..., C:\\..., //server/...); using %s\n' "$default_state" >&2
+  fi
+  state="$default_state"
 fi
 mkdir -p "$state"
 log="$state/runs.log"
+lock="$state/lock"
 
-[ -f "$state/STOP" ] && refuse "agy is stopped after a possible account problem; check your Antigravity account, then delete $state/STOP"
+# Small state files are written beside their target and renamed into place, so
+# another client never reads a half-written STOP or cooldown. A failure returns
+# non-zero and removes the temporary file.
+write_atomic() {
+  local file=$1 tmp="$1.$$.tmp"
+  if printf '%s\n' "$2" > "$tmp" && mv -f "$tmp" "$file"; then
+    return 0
+  fi
+  rm -f "$tmp" 2>/dev/null
+  return 1
+}
 
 prompt="$(cat)"
 [ -n "$prompt" ] || refuse "empty prompt"
@@ -62,16 +90,6 @@ fi
 prompt="$tool_rules
 
 $prompt"
-
-now=$(date +%s)
-if [ -f "$state/cooldown" ] && [ "$(cat "$state/cooldown")" -gt "$now" ]; then
-  refuse "agy is paused after repeated rate limiting; try again later"
-fi
-touch "$log"
-last=$(tail -n 1 "$log" | awk '{print $1}')
-if [ -n "$last" ] && [ $((now - last)) -lt "$MIN_GAP_S" ]; then
-  sleep $((MIN_GAP_S - (now - last)))
-fi
 
 # Headless agy starts in the current directory and inherits only exported
 # variables, so a workspace whose toolchain lives outside PATH needs a script
@@ -113,10 +131,91 @@ source_workspace_env() {
 }
 source_workspace_env
 
-echo "$(date +%s) $role" >> "$log"
 agy_args=(-p "$prompt" --mode="$mode" --model "$model" --output-format json --print-timeout "$timeout")
 [ -n "$conversation" ] && agy_args+=(--conversation "$conversation")
-out=$(agy "${agy_args[@]}" 2>"$state/last-stderr")
+
+# Each run keeps its own stderr, so overlapping runs never overwrite each other's diagnostics. The
+# trap releases the admission lock if we are interrupted and removes both temporary files.
+err_file=$(mktemp "$state/stderr.XXXXXX" 2>/dev/null) || err_file="$state/stderr.$$"
+lock_token="$$-$RANDOM-$RANDOM-$(date +%s%N 2>/dev/null || date +%s)"
+lock_held=0
+release_lock() {
+  [ "${lock_held:-0}" = 1 ] || return 0
+  if [ "$(cat "$lock/token" 2>/dev/null)" = "$lock_token" ]; then
+    rm -f "$lock/token" 2>/dev/null
+    rmdir "$lock" 2>/dev/null || true
+  fi
+  lock_held=0
+}
+cleanup() {
+  release_lock
+  [ -n "${err_file:-}" ] && rm -f "$err_file" 2>/dev/null
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Admission is serialized with OMGUI through the lock directory. While holding
+# it, check STOP and cooldown and read the last start; if the gap is not met,
+# release the lock, sleep the remainder and retry from the top so a STOP written
+# during the wait is seen. A stale lock is claimed by renaming it first, so only
+# one reclaimer wins. Only a launch that gets through appends a run line.
+acquire_lock() {
+  local mtime now stale
+  while :; do
+    if mkdir "$lock" 2>/dev/null; then
+      if printf '%s\n' "$lock_token" > "$lock/token" 2>/dev/null; then
+        lock_held=1
+        return 0
+      fi
+      rmdir "$lock" 2>/dev/null || true
+    fi
+    mtime=$(stat -c %Y "$lock" 2>/dev/null || stat -f %m "$lock" 2>/dev/null || echo "")
+    now=$(date +%s)
+    if [ -n "$mtime" ] && [ $((now - mtime)) -ge 60 ]; then
+      stale="$state/lock.stale.$$-$RANDOM"
+      if mv "$lock" "$stale" 2>/dev/null; then
+        rm -f "$stale/token" 2>/dev/null
+        rmdir "$stale" 2>/dev/null || true
+      fi
+      continue
+    fi
+    sleep 1
+  done
+}
+
+while :; do
+  acquire_lock
+  if [ -f "$state/STOP" ]; then
+    release_lock
+    refuse "agy is stopped after a possible account problem; check your Antigravity account, then delete $state/STOP"
+  fi
+  now=$(date +%s)
+  if [ -f "$state/cooldown" ] && [ "$(cat "$state/cooldown")" -gt "$now" ]; then
+    release_lock
+    refuse "agy is paused after repeated rate limiting; try again later"
+  fi
+  last=$(tail -n 1 "$log" 2>/dev/null | awk '{print $1}')
+  case "$last" in ''|*[!0-9]*) last="" ;; esac
+  if [ -n "$last" ] && [ $((now - last)) -le "$MIN_GAP_S" ]; then
+    # Whole seconds only: round up so the real gap is never short of MIN_GAP_S,
+    # including when the difference is exactly MIN_GAP_S.
+    wait=$((MIN_GAP_S - (now - last) + 1))
+    release_lock
+    sleep "$wait"
+    continue
+  fi
+  # Fail closed: a run that cannot be logged must not start unaccounted for.
+  if ! printf '%s %s\n' "$(date +%s)" "$role" >> "$log"; then
+    release_lock
+    printf 'agy-run: cannot append to %s; refusing to run agy\n' "$log" >&2
+    exit 4
+  fi
+  release_lock
+  break
+done
+
+out=$(agy "${agy_args[@]}" 2>"$err_file")
 code=$?
 
 # Log the call's token usage for the tokenmunchers OMP plugin, if installed.
@@ -171,14 +270,15 @@ if [ -n "$tm_dir" ] && [ -d "$tm_dir" ] && [ -n "$usage" ] && [ -n "$conv" ] && 
     "$(jstr "$rec_id")" "$(date +%s)" "$model" "$in_rec" "$out_rec" "$cache_rec" "$session" \
     >> "$tm_dir/external-usage.jsonl" 2>/dev/null || true
 fi
-all=$(printf '%s\n' "$out" | cat - "$state/last-stderr")
-
-if printf '%s' "$all" | grep -qiE 'terms of service|suspended|account (is )?(locked|disabled)'; then
-  date > "$state/STOP"
+# Only a failed run's stderr can signal an account or rate problem; the model's
+# answer (stdout) may quote a README or conversation and must never stop agy.
+err=$(cat "$err_file" 2>/dev/null)
+if [ "$code" -ne 0 ] && printf '%s' "$err" | grep -qiE 'terms of service|suspended|account (is )?(locked|disabled)'; then
+  write_atomic "$state/STOP" "$(date)" || printf 'agy-run: cannot write %s\n' "$state/STOP" >&2
   refuse "agy reported a possible account problem; all agy runs are stopped until you delete $state/STOP"
 fi
-if [ "$code" -ne 0 ] && printf '%s' "$all" | grep -qiE 'RESOURCE_EXHAUSTED|"code": ?429|resource has been exhausted'; then
-  echo $(( $(date +%s) + COOLDOWN_S )) > "$state/cooldown"
+if [ "$code" -ne 0 ] && printf '%s' "$err" | grep -qiE 'RESOURCE_EXHAUSTED|"code": ?429|resource has been exhausted'; then
+  write_atomic "$state/cooldown" "$(( $(date +%s) + COOLDOWN_S ))" || printf 'agy-run: cannot write %s\n' "$state/cooldown" >&2
 fi
 printf '%s\n' "$out"
 # A short last line, so the token counts stay visible when a long reply is cut off.
