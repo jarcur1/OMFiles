@@ -99,7 +99,7 @@ The plugin provides seven named specialist agents discovered automatically by OM
 | `code-builder` | `deeprelay/deeprelay/deepseek-v4.1-flash` (low) | Routine and moderately complex implementation, tests, build and lint fixes. |
 | `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
 | `claude-critic` | `anthropic/claude-opus-5-5` | Cross-vendor second opinion, teaching, and secondary review. |
-| `astra-expert` | `openai-codex/gpt-6.2-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
+| `astra-expert` | `openai-codex/gpt-6.3-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
 | `cyber-blue` | `openai-codex/gpt-daybreak-blue-latest` | Defensive security analysis, threat hunting, and hardening. |
 | `cyber-red` | `abliteration/abliterated-model-large-v2` | Authorized offensive-security and red-team analysis. |
 
