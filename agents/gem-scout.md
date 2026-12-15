@@ -1,5 +1,5 @@
 ---
-name: code-scout
+name: gem-scout
 description: Read-only research specialist. An OpenAI GPT-6.1 Terra controller runs large explorations on the Antigravity engine (Gemini 4 Hydrogen, low) — through OMGUI's delegate tool when it runs in OMGUI, otherwise through the agy wrapper in plan mode — on the user's Google subscription, and checks the key claims.
 model: openai-codex/gpt-6.1-terra
 thinkingLevel: low
