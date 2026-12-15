@@ -8,14 +8,14 @@
 #
 # The author runs Sol as the manager for Normal, Deep and Cyber, and Opus for Code.
 # smol is OMP's role for small background jobs and its built-in agents (including its
-# own `scout`); DeepSeek V4.1 Flash on a Deeprelay plan keeps them cheap and matches
-# code-builder and code-scout's controller. See models.example.yml for the provider.
+# own `scout`); GPT-6.1 Terra at low thinking keeps them cheap and matches the
+# controller of code-scout, code-builder and agy-builder.
 modelRoles:
   default: openai-codex/gpt-6.2-sol:medium
   DEEP: openai-codex/gpt-6.2-sol:high
   CYBER: openai-codex/gpt-6.2-sol:medium
   CODE: anthropic/claude-opus-5-5:medium
-  smol: deeprelay/deeprelay/deepseek-v4.1-flash:low
+  smol: openai-codex/gpt-6.1-terra:low
 
 # No agent uses the Gemini API (`google` provider) by default. code-scout reaches Gemini
 # through the separate `agy` CLI (see the README), not through an OMP provider, so the

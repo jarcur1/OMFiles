@@ -1,5 +1,5 @@
-# Optional: merge into the active profile's models.yml: deeprelay for code-builder,
-# code-scout's controller and smol; abliteration for cyber-red.
+# Optional: merge into the active profile's models.yml: deeprelay for ds-scout and ds-builder,
+# deepinfra for di-scout and di-builder, abliteration for cyber-red.
 # Installing or importing omp-omfiles never applies this configuration automatically.
 # apiKey names an environment variable. Never replace it with a committed secret.
 # Provider endpoint, model ID, and advertised limits must match your own access.
@@ -25,4 +25,23 @@ providers:
         input: [text]
         contextWindow: 1048576
         maxTokens: 32768
+        reasoning: true
+  # DeepInfra is pay-as-you-go from a prepaid balance: every token is billed.
+  deepinfra:
+    baseUrl: https://api.deepinfra.com/v1/openai
+    api: openai-completions
+    apiKey: DEEPINFRA_API_KEY
+    authHeader: true
+    models:
+      - id: Qwen/Qwen4-35B-A3B
+        name: Qwen4 35B A3B (DeepInfra)
+        input: [text]
+        contextWindow: 1048576
+        maxTokens: 32768
+        reasoning: true
+      - id: deepseek-ai/DeepSeek-V4.1-Flash-1214
+        name: DeepSeek V4.1 Flash 1214 (DeepInfra)
+        input: [text]
+        contextWindow: 1048576
+        maxTokens: 65536
         reasoning: true
