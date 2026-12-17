@@ -1,5 +1,5 @@
 {
-  "//": "Merge the permissions block into your Antigravity CLI settings (~/.gemini/antigravity-cli/settings.json). Headless agy cannot ask for approval, so code-scout's read-only commands and agy-builder's build, lint and test commands must be pre-approved.",
+  "//": "Merge the permissions block into your Antigravity CLI settings (~/.gemini/antigravity-cli/settings.json). Headless agy cannot ask for approval, so gem-scout's read-only commands and agy-builder's build, lint and test commands must be pre-approved.",
   "permissions": {
     "allow": [
       "command(git status)",
