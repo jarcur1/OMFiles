@@ -14,7 +14,7 @@ modelRoles:
   default: openai-codex/gpt-6.2-sol:medium
   DEEP: openai-codex/gpt-6.2-sol:high
   CYBER: openai-codex/gpt-6.2-sol:medium
-  CODE: anthropic/claude-opus-5-5:medium
+  CODE: anthropic/claude-opus-5-6:medium
   smol: openai-codex/gpt-6.1-terra:low
 
 # No agent uses the Gemini API (`google` provider) by default. gem-scout reaches Gemini

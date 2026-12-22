@@ -78,7 +78,7 @@ Switches wait for the current work to become idle. If another workflow transitio
 ```
 
 Switches the workflow mode and simultaneously switches the manager model using OMP's model resolution.
-- Accepts concrete model selectors (e.g., `anthropic/claude-opus-5-5`) or user-configured role aliases (e.g., `@CODE`, `@DEEP`).
+- Accepts concrete model selectors (e.g., `anthropic/claude-opus-5-6`) or user-configured role aliases (e.g., `@CODE`, `@DEEP`).
 - If the selector cannot be resolved or the model change is refused by the host, the workflow mode remains unchanged and an error notification is emitted.
 
 `--model` selects the model; use OMP's native thinking controls for reasoning effort. Selecting a workflow without `--model` never changes your model or thinking settings.
@@ -91,7 +91,7 @@ Switches the workflow mode and simultaneously switches the manager model using O
 
 ## Specialist Agents
 
-The plugin provides twelve named specialist agents discovered automatically by OMP. The suggested managers are OpenAI GPT-6.2 Sol for Normal, Deep and Cyber, and Anthropic Claude Opus 5.5 for Code (see `config.example.yml`).
+The plugin provides twelve named specialist agents discovered automatically by OMP. The suggested managers are OpenAI GPT-6.2 Sol for Normal, Deep and Cyber, and Anthropic Claude Opus 5.6 for Code (see `config.example.yml`).
 
 | Agent | Default Model Selector | Responsibility |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ The plugin provides twelve named specialist agents discovered automatically by O
 | `di-scout` | `deepinfra/Qwen/Qwen4-35B-A3B` (low) | Read-only exploration with its own tools (DeepInfra pair). |
 | `di-builder` | `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214` (high) | Implements, verifies and tests changes itself (DeepInfra pair). |
 | `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
-| `claude-critic` | `anthropic/claude-opus-5-5` | Cross-vendor second opinion, teaching, and secondary review. |
+| `claude-critic` | `anthropic/claude-opus-5-6` | Cross-vendor second opinion, teaching, and secondary review. |
 | `astra-expert` | `openai-codex/gpt-6.3-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
 | `cyber-blue` | `openai-codex/gpt-daybreak-blue-latest` | Defensive security analysis, threat hunting, and hardening. |
 | `cyber-red` | `abliteration/abliterated-model-large-v2` | Authorized offensive-security and red-team analysis. |

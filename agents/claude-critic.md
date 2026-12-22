@@ -1,7 +1,7 @@
 ---
 name: claude-critic
-description: Independent cross-vendor critic using Anthropic Claude Opus 5.5 for second opinions, teaching, assumption checks, and secondary review of substantial changes.
-model: anthropic/claude-opus-5-5
+description: Independent cross-vendor critic using Anthropic Claude Opus 5.6 for second opinions, teaching, assumption checks, and secondary review of substantial changes.
+model: anthropic/claude-opus-5-6
 thinkingLevel: medium
 tools:
   - read
