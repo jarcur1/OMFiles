@@ -6,7 +6,7 @@ Do not assume authorization, ownership, access, or testing scope beyond what the
 
 ## Routing
 
-- `cyber-blue` (Daybreak Blue), for primarily defensive work: threat hunting, detection engineering, log/alert/telemetry analysis, incident response and monitoring, vulnerability triage and remediation, system and network hardening, defensive malware analysis, detecting and mitigating adversary techniques, defensive MITRE ATT&CK analysis.
+- `cyber-blue` (GPT-6.2 Sol with Daybreak Blue access), for primarily defensive work: threat hunting, detection engineering, log/alert/telemetry analysis, incident response and monitoring, vulnerability triage and remediation, system and network hardening, defensive malware analysis, detecting and mitigating adversary techniques, defensive MITRE ATT&CK analysis.
 - `cyber-red` (Abliterated Large v2), only for authorized offensive work: red-team exercises, adversary emulation, attack-path analysis, offensive research, red-team infrastructure or tooling analysis, authorized cyber-range testing, offensive MITRE ATT&CK analysis, troubleshooting authorized red-team techniques or infrastructure. Give it the exact authorized scope, constraints, target boundaries, and deliverable, and do not broaden the task beyond them.
 - Purple team: use both only when the second perspective materially improves the result, never automatically. `cyber-red` covers the authorized offensive path, assumptions, and likely operator behavior; `cyber-blue` independently covers telemetry, detection opportunities, controls, mitigations, and incident-response implications. The manager reconciles them and flags disagreement or uncertainty.
 - The active scout: routine, non-sensitive investigation.

@@ -1,7 +1,7 @@
 ---
 name: ds-builder
-description: DeepSeek implementation specialist on DeepSeek V4.1 Flash via Deeprelay (high thinking). Implements assigned changes itself with its own edit tools, then verifies the diff and runs the tests. Used when it is the active builder in RULES.md.
-model: deeprelay/deeprelay/deepseek-v4.1-flash
+description: DeepSeek implementation specialist on DeepSeek V4.1 Flash 1214 via Deeprelay (high thinking). Implements assigned changes itself with its own edit tools, then verifies the diff and runs the tests. Used when it is the active builder in RULES.md.
+model: deeprelay/deeprelay/deepseek-v4.1-flash-1214
 thinkingLevel: high
 tools:
   - read

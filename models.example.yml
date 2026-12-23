@@ -20,11 +20,11 @@ providers:
     apiKey: DEEPRELAY_API_KEY
     authHeader: true
     models:
-      - id: deeprelay/deepseek-v4.1-flash
-        name: DeepSeek V4.1 Flash (Deeprelay)
+      - id: deeprelay/deepseek-v4.1-flash-1214
+        name: DeepSeek V4.1 Flash 1214 (Deeprelay)
         input: [text]
         contextWindow: 1048576
-        maxTokens: 32768
+        maxTokens: 65536
         reasoning: true
   # DeepInfra is pay-as-you-go from a prepaid balance: every token is billed.
   deepinfra:

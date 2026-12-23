@@ -29,8 +29,8 @@ if [ -n "$conversation" ]; then
 fi
 
 case "$role" in
-  scout)   model=gemini-4-hydrogen-low;  mode=plan;         timeout=15m ;;
-  builder) model=gemini-4-neon-high;     mode=accept-edits; timeout=30m ;;
+  scout)   model=gemini-helium-low;  mode=plan;         timeout=15m ;;
+  builder) model=gemini-helium-high;   mode=accept-edits; timeout=30m ;;
 esac
 
 MIN_GAP_S=${AGY_MIN_GAP_S:-10}
@@ -83,7 +83,7 @@ prompt="$(cat)"
 # agy's safety check blocks commands it doesn't recognise (such as PowerShell's
 # Get-ChildItem) in headless mode, which ends the run with an empty answer.
 # Steer the engine to commands it recognises and the allow-list permits.
-tool_rules="Tool rules for this task: to list files, run \`git ls-files\`; to search code, run \`git grep -n <pattern>\`; to read a file, use your file viewer. Do not use Get-ChildItem, find, dir, or other shell commands; they are blocked and will end your turn. Run one command at a time: never chain commands with &&, ||, ; or |, and never redirect output. Keep every argument, including git grep patterns, free of the characters | & ; < > \` and \$: search for one plain word or identifier per git grep (no alternation like a\\|b, no anchors like ^ or \$), and run separate git grep commands for separate names. A command containing those characters is blocked and ends your turn."
+tool_rules="Tool rules for this task: to list files, run \`git ls-files\`; to search code, run \`git grep -n <pattern>\`; to read a file, use your file viewer. Do not use Get-ChildItem, find, dir, or other shell commands; they are blocked and will end your turn. Run one command at a time: never chain commands with &&, ||, ; or |, and never redirect output. Keep every argument, including git grep patterns, free of the characters | & ; < > \` and \$: search for one plain word or identifier per git grep (no alternation like a\\|b, no anchors like ^ or \$), and run separate git grep commands for separate names. A command containing those characters is blocked and ends your turn. Read only files inside this workspace (the folder you start in): reading anything outside it, including another checkout of the same repository, is blocked and ends your turn. Look for installed dependencies in this workspace's own node_modules folders, which may sit in a subfolder such as desktop/node_modules rather than at the top; if a file isn't there, work without it."
 if [ "$role" = builder ]; then
   tool_rules="$tool_rules Edit files with your file-editing tools, and edit only the files this task assigns to you; other agents may be editing the rest of this workspace at the same time, so never change, revert or reformat files outside your assignment. The only other commands you may run are \`git status\`, \`git diff\`, \`git log\` and the project's build, lint and test commands (for npm projects: \`npm run test\`, \`npm run build\`, \`npm run lint\`; for Rust projects: \`cargo build\`, \`cargo test\`, \`cargo check\`, \`cargo clippy\`, \`cargo fmt\`, each with its own options but never chained). This workspace's toolchain is already on PATH: run those commands directly, and never run \`source\` or \`.\` to load an environment script yourself."
 fi

@@ -1,7 +1,7 @@
 ---
 name: ds-scout
-description: Read-only research specialist on DeepSeek V4.1 Flash via Deeprelay (low thinking). Explores repositories with its own read-only tools and reports path:line evidence. Used when it is the active scout in RULES.md.
-model: deeprelay/deeprelay/deepseek-v4.1-flash
+description: Read-only research specialist on DeepSeek V4.1 Flash 1214 via Deeprelay (low thinking). Explores repositories with its own read-only tools and reports path:line evidence. Used when it is the active scout in RULES.md.
+model: deeprelay/deeprelay/deepseek-v4.1-flash-1214
 thinkingLevel: low
 tools:
   - read

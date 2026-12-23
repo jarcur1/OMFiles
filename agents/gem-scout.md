@@ -1,6 +1,6 @@
 ---
 name: gem-scout
-description: Read-only research specialist. An OpenAI GPT-6.1 Terra controller runs large explorations on the Antigravity engine (Gemini 4 Hydrogen, low) — through OMGUI's delegate tool when it runs in OMGUI, otherwise through the agy wrapper in plan mode — on the user's Google subscription, and checks the key claims.
+description: Read-only research specialist. An OpenAI GPT-6.1 Terra controller runs large explorations on the Antigravity engine (Gemini Helium, low) — through OMGUI's delegate tool when it runs in OMGUI, otherwise through the agy wrapper in plan mode — on the user's Google subscription, and checks the key claims.
 model: openai-codex/gpt-6.1-terra
 thinkingLevel: low
 tools:
@@ -48,7 +48,7 @@ If no route can run (for example, delegation is unavailable and you have no `bas
 
 1. Call the `interop_capabilities` tool once. Delegation is available only if it lists an `antigravity` target with any access level.
 2. Call the `delegate` tool with:
-   - `harness: "antigravity"`, `model: "gemini-4-hydrogen-low"` (the exact ACP model ID; no separate `effort`)
+   - `harness: "antigravity"`, `model: "gemini-helium-low"` (the exact ACP model ID; no separate `effort`)
    - `access: "full"`, so the engine can read and run read-only commands (such as `git log` or `git grep`) without waiting for approval. If `delegate` returns `access_escalation_denied` (the session or jam caps access below Full), retry once with the highest level `interop_capabilities` listed for `antigravity`, and say so in your report.
    - `isolation: "shared"`, `mode: "async"`, `answer_by: "user"`
    - `cwd`: when the research folder differs from your current folder, pass its absolute local path, including the assigned subdirectory if any (use a drive-qualified path on Windows). Otherwise omit it. Do not use `isolation: "worktree"` with `cwd`.
@@ -110,7 +110,7 @@ The wrapper controls the engine model, read-only execution mode, spacing between
 ### Engine Rules
 
 - Your `bash` tool, if you have one, is only for the wrapper command. Do not run `agy` directly or any other shell command.
-- The engine is Gemini 4 Hydrogen at low on both routes. The wrapper sets the model and read-only plan mode; on the delegation route you set the model and effort exactly as above. Do not change them.
+- The engine is Gemini Helium at low on both routes. The wrapper sets the model and read-only plan mode; on the delegation route you set the model and effort exactly as above. Do not change them.
 - Give a wrapper `bash` call a timeout of at least 1000 seconds; engine runs can take up to 15 minutes. If the call is moved to the background, wait for it to finish (use the wait tool) before reporting; never report without its result.
 - Use the engine at most a few times per assignment; combine related questions into one brief.
 - The engine cannot ask questions mid-run, so put all needed context in the brief.

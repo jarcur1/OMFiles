@@ -12,17 +12,17 @@ The top-level manager owns task scope, delegation, integration, final decisions,
 
 | Agent | Model | Use for | Access |
 |---|---|---|---|
-| `gem-scout` | OpenAI GPT-6.1 Terra controller + Antigravity engine (Gemini 4 Hydrogen, low) via OMGUI delegate or `agy-run.sh scout` | searches, inventories, tracing, locating tests and docs | read-only |
-| `gem-builder` | OpenAI GPT-6.1 Terra controller + Antigravity engine (Gemini 4 Hydrogen, high) via OMGUI delegate or `agy-run.sh builder` | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
-| `agy-builder` | OpenAI GPT-6.1 Terra controller + Antigravity engine (Gemini 4 Hydrogen) via OMGUI delegate or `agy-run.sh builder` | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
-| `ds-scout` | DeepSeek V4.1 Flash via Deeprelay (low) | searches, inventories, tracing, locating tests and docs | read-only |
-| `ds-builder` | DeepSeek V4.1 Flash via Deeprelay (high) | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
+| `gem-scout` | OpenAI GPT-6.1 Terra controller + Antigravity engine (Gemini Helium, low) via OMGUI delegate or `agy-run.sh scout` | searches, inventories, tracing, locating tests and docs | read-only |
+| `gem-builder` | OpenAI GPT-6.1 Terra controller + Antigravity engine (Gemini Helium, high) via OMGUI delegate or `agy-run.sh builder` | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
+| `agy-builder` | OpenAI GPT-6.1 Terra controller + Antigravity engine (Gemini Helium) via OMGUI delegate or `agy-run.sh builder` | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
+| `ds-scout` | DeepSeek V4.1 Flash 1214 via Deeprelay (low) | searches, inventories, tracing, locating tests and docs | read-only |
+| `ds-builder` | DeepSeek V4.1 Flash 1214 via Deeprelay (high) | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
 | `di-scout` | Qwen4 35B A3B via DeepInfra (low) | searches, inventories, tracing, locating tests and docs | read-only |
 | `di-builder` | DeepSeek V4.1 Flash 1214 via DeepInfra (high) | implementation, tests, build and lint fixes, routine refactors | edits and dev commands |
 | `code-reviewer` | OpenAI GPT-6.2 Sol | primary review of substantial changes | read-only |
 | `claude-critic` | Anthropic Claude Opus 5.6 | cross-vendor second opinion, teaching, secondary review | read-only |
 | `astra-expert` | OpenAI GPT-6.3 Astra | architecture and system design decisions (in Code Mode, never coding escalation); rare escalation in other modes | read-only |
-| `cyber-blue` | Daybreak Blue | defensive security (Cyber Mode) | read-only |
+| `cyber-blue` | OpenAI GPT-6.2 Sol with Daybreak Blue access | defensive security (Cyber Mode) | read-only |
 | `cyber-red` | Abliterated Large v2 | authorized red-team work (Cyber Mode) | see Subagent Permissions |
 
 Apart from `cyber-red`, `gem-builder`, `agy-builder`, `gem-scout`, `ds-scout`, `ds-builder`, `di-scout` and `di-builder`, route work only to OpenAI (`openai-codex`) and Anthropic models. `ds-scout` and `ds-builder` run on the user's Deeprelay plan; past its weekly or monthly caps, calls bill pay-as-you-go to the user's Deeprelay balance. `di-scout` and `di-builder` bill every token to the user's prepaid DeepInfra balance. `gem-scout`'s large explorations and `gem-builder`'s implementation run on the user's Google subscription through the unmodified Antigravity CLI, by OMGUI's delegate tool in OMGUI or `agy-run.sh scout`/`agy-run.sh builder` otherwise (see the Antigravity routes rule), and `agy-builder` does the same through OMGUI's delegate tool or `agy-run.sh builder`. Keep the Gemini API credits (`google` provider, paid per token) for when the user asks for them; no agent or role, including `smol` (GPT-6.1 Terra), uses them by default.
@@ -41,6 +41,8 @@ These two lines are the only switch. Everywhere else, "the active scout" and "th
 | DeepInfra | `di-scout` | `di-builder` |
 
 Start the inactive pairs' agents only when the user names them for a task. `agy-builder` is not part of any pair; use it as described in Code Mode.
+
+Before every delegation, read the two lines above and use the agents they name now. This holds even when earlier turns, a compaction summary, a running workflow or agents you started before used a different pair: the pair may have changed since. Don't reuse an earlier pair's agents for new work, and don't message them with follow-up work; start the active pair's agents instead. Agents already running may finish what they were given.
 
 ## Global Operating Rules
 
@@ -80,8 +82,8 @@ The shared configuration example uses `tools.approvalMode: always-ask` while kee
 - `cyber-red` is read-only except that it may use `write` to create or update local `.md` files the user explicitly requests, including when the manager relays that request. It must not use `write` for code, settings, or any other file type.
 - Antigravity runs only through these routes:
   - In OMGUI, `gem-scout` and `gem-builder` use the interop delegate tool for the session's checkout or another registered worktree of the same repository. If the assigned folder differs from the current folder, pass it as an absolute local `cwd` with shared isolation, preserving any assigned subdirectory. This includes jam nodes, where the interop tools have plain names (`delegate`, `task_wait`). OMGUI decides whether a folder belongs to the session's repository, so agents do not need a shell to check it. Do not bypass a working-directory rejection: `cwd_outside_repository` means the session was started in a different repository, so start the work, and any jam, from a session whose folder is that repository's checkout, and create agent worktrees from that checkout.
-  - `gem-scout` delegates at Full (Gemini 4 Hydrogen, low), so research and read-only commands never wait for approval, with a brief that forbids writes, `gh` and network commands. Outside OMGUI, for separately authorized research in an unrelated repository, or when delegation is unavailable, use `~/.omp/agent/bin/agy-run.sh scout` (read-only plan mode).
-  - `gem-builder` delegates at Full (Gemini 4 Hydrogen, high), so edits and allow-listed build and test commands never wait for approval. Both fall back once to the highest level offered when a session or jam caps access below Full, keep waiting while a child waits for the user, and cancel a child before stopping early. Outside OMGUI, for separately authorized work in an unrelated repository, or when delegation is unavailable, use `~/.omp/agent/bin/agy-run.sh builder` (accept-edits mode).
+  - `gem-scout` delegates at Full (Gemini Helium, low), so research and read-only commands never wait for approval, with a brief that forbids writes, `gh` and network commands. Outside OMGUI, for separately authorized research in an unrelated repository, or when delegation is unavailable, use `~/.omp/agent/bin/agy-run.sh scout` (read-only plan mode).
+  - `gem-builder` delegates at Full (Gemini Helium, high), so edits and allow-listed build and test commands never wait for approval. Both fall back once to the highest level offered when a session or jam caps access below Full, keep waiting while a child waits for the user, and cancel a child before stopping early. Outside OMGUI, for separately authorized work in an unrelated repository, or when delegation is unavailable, use `~/.omp/agent/bin/agy-run.sh builder` (accept-edits mode).
   - In OMGUI, `agy-builder` only delegates tasks to the `antigravity` harness at up to Full access (the app's command allow list), and never runs the wrapper there. In an omp terminal it only runs `~/.omp/agent/bin/agy-run.sh builder` (accept-edits mode).
   - In OMGUI, the top-level manager of an omp session may delegate directly to Antigravity at Read-only, Ask, Edits, or Full access (Full uses the app's command allow list). Pick the lowest level the task needs; use Ask when the user wants to approve each write, command, and tool call. No other agent runs `agy` directly.
 - Only the top-level manager runs `git push`, `git reset --hard`, `git clean`, `rm -rf`, or other destructive or delivery commands. The scouts and builders never do.

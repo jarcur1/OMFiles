@@ -95,20 +95,20 @@ The plugin provides twelve named specialist agents discovered automatically by O
 
 | Agent | Default Model Selector | Responsibility |
 | --- | --- | --- |
-| `gem-scout` | `openai-codex/gpt-6.1-terra` (low) controller + Antigravity engine (Gemini 4 Hydrogen, low) via OMGUI delegate or `agy-run.sh scout` | Repository exploration and execution-path investigation (Antigravity pair). |
-| `gem-builder` | `openai-codex/gpt-6.1-terra` (low) controller + Antigravity engine (Gemini 4 Hydrogen, high) via OMGUI delegate or `agy-run.sh builder` | Implementation, tests, build and lint fixes (Antigravity pair); verifies the diff and runs the tests itself. |
-| `agy-builder` | `openai-codex/gpt-6.1-terra` (low) controller + Antigravity engine (Gemini 4 Hydrogen) via OMGUI delegate or `agy-run.sh builder` | The same job as an isolated, OMGUI-supervised Antigravity child. Not part of a pair. |
-| `ds-scout` | `deeprelay/deeprelay/deepseek-v4.1-flash` (low) | Read-only exploration with its own tools (DeepSeek pair). |
-| `ds-builder` | `deeprelay/deeprelay/deepseek-v4.1-flash` (high) | Implements, verifies and tests changes itself (DeepSeek pair). |
+| `gem-scout` | `openai-codex/gpt-6.1-terra` (low) controller + Antigravity engine (Gemini Helium, low) via OMGUI delegate or `agy-run.sh scout` | Repository exploration and execution-path investigation (Antigravity pair). |
+| `gem-builder` | `openai-codex/gpt-6.1-terra` (low) controller + Antigravity engine (Gemini Helium, high) via OMGUI delegate or `agy-run.sh builder` | Implementation, tests, build and lint fixes (Antigravity pair); verifies the diff and runs the tests itself. |
+| `agy-builder` | `openai-codex/gpt-6.1-terra` (low) controller + Antigravity engine (Gemini Helium) via OMGUI delegate or `agy-run.sh builder` | The same job as an isolated, OMGUI-supervised Antigravity child. Not part of a pair. |
+| `ds-scout` | `deeprelay/deeprelay/deepseek-v4.1-flash-1214` (low) | Read-only exploration with its own tools (DeepSeek pair). |
+| `ds-builder` | `deeprelay/deeprelay/deepseek-v4.1-flash-1214` (high) | Implements, verifies and tests changes itself (DeepSeek pair). |
 | `di-scout` | `deepinfra/Qwen/Qwen4-35B-A3B` (low) | Read-only exploration with its own tools (DeepInfra pair). |
 | `di-builder` | `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214` (high) | Implements, verifies and tests changes itself (DeepInfra pair). |
 | `code-reviewer` | `openai-codex/gpt-6.2-sol` | Independent primary code review. |
 | `claude-critic` | `anthropic/claude-opus-5-6` | Cross-vendor second opinion, teaching, and secondary review. |
 | `astra-expert` | `openai-codex/gpt-6.3-astra` | Rare escalation: architecture, system design, hard bugs, adjudication. |
-| `cyber-blue` | `openai-codex/gpt-daybreak-blue-latest` | Defensive security analysis, threat hunting, and hardening. |
+| `cyber-blue` | `openai-codex/gpt-6.2-sol` (with Daybreak Blue access) | Defensive security analysis, threat hunting, and hardening. |
 | `cyber-red` | `abliteration/abliterated-model-large-v2` | Authorized offensive-security and red-team analysis. |
 
-Scouting and building go to one **active pair** at a time: Antigravity (`gem-scout`, `gem-builder`), DeepSeek (`ds-scout`, `ds-builder`) or DeepInfra (`di-scout`, `di-builder`). Two lines under **Active Scout and Builder** in `rules/omfiles.md` choose the pair, and everywhere else the rules say "the active scout" and "the active builder". The shipped default is the Antigravity pair. The Antigravity agents run a GPT-6.1 Terra controller that hands the work to Gemini 4 Hydrogen through the Antigravity CLI (`agy`) or OMGUI's delegate tool, on your Google subscription. The DeepSeek and DeepInfra agents do the work themselves: the DeepSeek pair on a Deeprelay plan, the DeepInfra pair billed per token to a prepaid DeepInfra balance. See [Deeprelay, DeepInfra and Antigravity setup](#deeprelay-deepinfra-and-antigravity-setup).
+Scouting and building go to one **active pair** at a time: Antigravity (`gem-scout`, `gem-builder`), DeepSeek (`ds-scout`, `ds-builder`) or DeepInfra (`di-scout`, `di-builder`). Two lines under **Active Scout and Builder** in `rules/omfiles.md` choose the pair, and everywhere else the rules say "the active scout" and "the active builder". The shipped default is the Antigravity pair. The Antigravity agents run a GPT-6.1 Terra controller that hands the work to Gemini Helium through the Antigravity CLI (`agy`) or OMGUI's delegate tool, on your Google subscription. The DeepSeek and DeepInfra agents do the work themselves: the DeepSeek pair on a Deeprelay plan, the DeepInfra pair billed per token to a prepaid DeepInfra balance. See [Deeprelay, DeepInfra and Antigravity setup](#deeprelay-deepinfra-and-antigravity-setup).
 
 ### Permissions and Safety Boundaries
 
@@ -124,7 +124,7 @@ Scouting and building go to one **active pair** at a time: Antigravity (`gem-sco
 
 1. Subscribe to a [Deeprelay](https://deeprelay.ai) plan. DeepSeek V4.1 Flash is covered by the Base and Plus plans at 1× allowance; past the plan's caps, calls bill pay-as-you-go to your Deeprelay balance.
 2. Create an API key and store it in a `DEEPRELAY_API_KEY` user environment variable. Never put it in a config file.
-3. Merge the `deeprelay` provider from `models.example.yml` into your `models.yml`.
+3. Merge the `deeprelay` provider from `models.example.yml` into your `models.yml`. Both agents use the pinned `deepseek-v4.1-flash-1214` snapshot, with a 65,536-token response cap.
 4. Restart OMP, and any app that launches it, from a fresh shell or the Start menu so it sees the new variable. Check with `omp models deeprelay`.
 
 > Some Deeprelay models run on partner hardware outside the US, and Deeprelay does not say which. Read its data policy before sending private code.
@@ -246,7 +246,7 @@ To develop or test `omp-omfiles` locally:
 
 ### Current agents and rules (December 2026)
 
-The agents and rules match the author's live setup on Windows as of December 14, 2026: three scout/builder pairs with the Antigravity pair (`gem-scout`, `gem-builder`) active, `di-builder` on DeepSeek V4.1 Flash 1214, and `astra-expert` on GPT-6.3 Astra. For this update:
+The agents and rules match the author's live setup on Windows as of December 22, 2026: three scout/builder pairs with the Antigravity pair (`gem-scout`, `gem-builder`) active on Gemini Helium, `ds-scout`, `ds-builder` and `di-builder` on DeepSeek V4.1 Flash 1214, `cyber-blue` on GPT-6.2 Sol, Claude Opus 5.6 for Code Mode and `claude-critic`, and `astra-expert` on GPT-6.3 Astra. For this update:
 
 - `node --test`: 26 passing tests, including the manifest check that every shipped agent is listed and present. The plugin code is unchanged.
 - `npm pack --dry-run` ships 26 files, now including the four `ds-*` and `di-*` agents.
