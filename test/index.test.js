@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import omfilesExtension, {
   STATE_NAMESPACE,
   DEFAULT_MODE,
@@ -547,5 +550,22 @@ describe('OMFiles Core Extension', () => {
     assert.deepEqual(arraySecond.slice(0, arrayBase.length), arrayBase);
     assert.equal(arraySecond.length, arrayBase.length + 1);
     assert.ok(arraySecond.at(-1).includes('Cyber instructions'));
+  });
+});
+
+describe('package manifest', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+  it('ships every file it lists, and lists every agent and bin file', () => {
+    const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
+    for (const file of pkg.files) {
+      assert.ok(existsSync(path.join(root, file)), `packaged file is missing: ${file}`);
+    }
+    for (const dir of ['agents', 'bin']) {
+      for (const name of readdirSync(path.join(root, dir))) {
+        if (name.endsWith('.local.md')) continue;
+        assert.ok(pkg.files.includes(`${dir}/${name}`), `${dir}/${name} is not shipped`);
+      }
+    }
   });
 });
