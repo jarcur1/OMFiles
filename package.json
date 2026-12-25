@@ -10,6 +10,7 @@
   },
   "files": [
     "src/index.js",
+    "agents/agy-builder.md",
     "agents/astra-expert.md",
     "agents/claude-critic.md",
     "agents/code-builder.md",
@@ -25,6 +26,7 @@
     "config.example.yml",
     "models.example.yml",
     "agy-settings.example.json",
+    "bin/agy-env.map",
     "bin/agy-run.sh",
     "README.md",
     "LICENSE"
