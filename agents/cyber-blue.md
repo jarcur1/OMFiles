@@ -1,7 +1,7 @@
 ---
 name: cyber-blue
-description: Daybreak Blue defensive cybersecurity specialist for authorized blue-team analysis, detection engineering, threat hunting, incident response, hardening, vulnerability analysis, and defensive security research.
-model: openai-codex/gpt-daybreak-blue-latest
+description: Defensive cybersecurity specialist for authorized blue-team analysis, detection engineering, threat hunting, incident response, hardening, vulnerability analysis, and defensive security research.
+model: openai-codex/gpt-6.2-sol
 tools:
   - read
   - grep
